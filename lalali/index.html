@@ -133,7 +133,6 @@ ul,ol{list-style:none;margin:0;padding:0}
 /* Recherche dans les listes */
 .pl-search{padding:0 14px 8px}
 #plSearchInfo{font-size:12px;color:var(--muted);padding:6px 2px 0}
-#plList.searching li.dim{opacity:.4}
 #plList li.hit .pl-name,#plList .count.found{color:var(--accent);font-weight:600}
 .item.hit{box-shadow:inset 3px 0 0 var(--accent)}
 .item.hit input.name{font-weight:600}
@@ -294,7 +293,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:flex;fle
   <aside>
     <div class="splitter" id="splitSide" title="Glisser pour redimensionner (double-clic : taille par défaut)"></div>
     <div class="pane-head"><h2>Listes de lecture</h2><button class="icon" id="newPl" title="Nouvelle liste">＋</button></div>
-    <div class="pl-search"><input type="search" id="plSearch" placeholder="Chercher un morceau ou une liste…" title="Chercher un morceau ou une liste (⌘F ou Ctrl+F) · Entrée : ouvrir la première liste trouvée · Échap : effacer" autocomplete="off" spellcheck="false"><div id="plSearchInfo" hidden></div></div>
+    <div class="pl-search"><input type="search" id="plSearch" placeholder="Chercher un morceau…" title="Chercher un morceau : seules les listes qui le contiennent restent affichées (⌘F ou Ctrl+F) · Entrée : ouvrir la première · Échap : effacer" autocomplete="off" spellcheck="false"><div id="plSearchInfo" hidden></div></div>
     <div class="scroll" id="plTreeZone"><ul id="plList"></ul><div id="plListEmpty" class="empty">Aucune liste.<br><a href="#" id="newPl2">Créer une liste</a></div></div>
   </aside>
 
@@ -828,7 +827,7 @@ function modeButtons(plId){
   acts.append(first, mk('shuffle', IC.shuffle, 'Lecture aléatoire'), mk('loop', IC.repeat, 'Lecture en boucle'));
   return acts;
 }
-/* ---------- Recherche dans les listes : met en évidence celles qui contiennent le nom tapé ---------- */
+/* ---------- Recherche : n'affiche que les listes qui contiennent le morceau cherché (et leurs listes parentes) ---------- */
 const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // sans accents ni majuscules
 let plQuery = '';
 const itemMatches = it => !!plQuery && (fold(displayName(it.path)).includes(plQuery) || fold(baseName(it.path)).includes(plQuery));
@@ -837,7 +836,7 @@ function searchHits(){
   if (!plQuery) return { hits, related };
   for (const pl of S.playlists){
     const n = pl.items.filter(itemMatches).length;
-    if (!n && !fold(pl.name).includes(plQuery)) continue;
+    if (!n) continue;
     hits.set(pl.id, { n });
     for (let a = plById(pl.parentId); a && !related.has(a.id); a = plById(a.parentId)) related.add(a.id);
   }
@@ -847,7 +846,7 @@ function showSearchInfo(hits){
   const info = $('#plSearchInfo'); info.hidden = !plQuery;
   if (!plQuery) return;
   let t = 0; hits.forEach(h => t += h.n);
-  info.textContent = !hits.size ? 'Aucun résultat'
+  info.textContent = !hits.size ? 'Aucun morceau trouvé'
     : hits.size + ' liste' + (hits.size > 1 ? 's' : '') + (t ? ' · ' + t + ' morceau' + (t > 1 ? 'x' : '') : '');
 }
 function markHits(){                                // morceaux trouvés dans la liste ouverte
@@ -860,16 +859,16 @@ function renderPlaylists(){
   const ul = $('#plList'); ul.innerHTML = '';
   $('#plListEmpty').hidden = S.playlists.length > 0;
   const { hits, related } = searchHits();
-  ul.classList.toggle('searching', !!plQuery);
   showSearchInfo(hits);
   // trail : pour chaque niveau au-dessus, la branche continue-t-elle plus bas ? (trait vertical │)
+  const shown = pl => !plQuery || hits.has(pl.id) || related.has(pl.id);   // en recherche : seulement les listes utiles
   const rec = (parentId, depth, trail) => {
-    const sibs = childrenOf(parentId);
+    const sibs = childrenOf(parentId).filter(shown);
     sibs.forEach((pl, i) => {
-      const kids = childrenOf(pl.id), last = i === sibs.length - 1, h = hits.get(pl.id);
-      const open = kids.length > 0 && (plQuery && related.has(pl.id) || !pl.collapsed);   // en recherche : on déplie jusqu'aux listes trouvées
+      const kids = childrenOf(pl.id).filter(shown), last = i === sibs.length - 1, h = hits.get(pl.id);
+      const open = kids.length > 0 && (plQuery ? related.has(pl.id) : !pl.collapsed);   // en recherche : déplié jusqu'aux listes trouvées
       const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (listPlayerOf(pl.id) ? ' playing' : '') + (kids.length ? '' : ' leaf')
-        + (h ? ' hit' : plQuery && !related.has(pl.id) ? ' dim' : ''), draggable:'true', title: pathName(pl) });
+        + (h ? ' hit' : ''), draggable:'true', title: pathName(pl) });
       li.style.paddingLeft = '6px';
       if (depth) li.append(el('span', { class:'gd' }, ...trail.map(c => el('i', { class: c ? 'v' : '' })), el('i', { class: last ? 'e' : 't' })));
       const tw = el('span', { class: 'tw' + (open ? ' open' : '') }, kids.length ? (open ? '▾' : '▸') : '');
