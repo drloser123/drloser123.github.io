@@ -330,7 +330,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:flex;fle
   <div class="gbar">
     <span id="gInfo"></span>
     <button class="gbtn" id="pauseAllBtn" title="Tout mettre en pause / tout reprendre (espace)"></button>
-    <button class="fade" id="fadeAllBtn" title="Baisse le son de tout ce qui joue puis met en pause (touche F)"><svg viewBox="0 0 24 24"><path d="M3 6c6 0 10 4 18 12"/><path d="M3 18h18" opacity=".35"/></svg><span>Fade out tout</span></button>
+    <button class="fade" id="fadeAllBtn" title="Baisse le son de tout ce qui joue puis retire ces pistes (touche F)"><svg viewBox="0 0 24 24"><path d="M3 6c6 0 10 4 18 12"/><path d="M3 18h18" opacity=".35"/></svg><span>Fade out tout</span></button>
     <button class="gbtn" id="stopAllBtn" title="Arrêter et retirer tous les lecteurs">■ <span>Tout arrêter</span></button>
     <div class="master" title="Volume général"><span id="volIcon"></span><input type="range" id="master" min="0" max="100"></div>
   </div>
@@ -1355,7 +1355,7 @@ function removePlayer(P){
   renderPlayers(); playersChanged();
 }
 
-/* Fondu : baisse progressive puis pause ; re-clic = annuler */
+/* Fondu : baisse progressive puis retire le lecteur ; re-clic = annuler */
 function fadePlayer(P){
   if (P.fading) return cancelFade(P, true);
   if (P.audio.paused) return;
@@ -1367,7 +1367,7 @@ function fadePlayer(P){
     const v0 = P.audio.volume, t0 = performance.now();
     P.fadeIv = setInterval(() => { P.audio.volume = Math.max(0, v0 * (1 - (performance.now() - t0) / (FADE_S * 1000))); }, 50);
   }
-  P.fadeT = setTimeout(() => { P.audio.pause(); cancelFade(P, false); }, FADE_S * 1000 + 60);
+  P.fadeT = setTimeout(() => { P.fading = false; removePlayer(P); }, FADE_S * 1000 + 60);
   updatePlayerRow(P); updateGlobalBar();
 }
 function cancelFade(P, restoreSmoothly){
@@ -1489,7 +1489,7 @@ function updatePlayerRow(P){
     : (P.repeat === 'one' ? 'Boucle activée (clique pour la couper : le lecteur s’arrêtera à la fin)' : 'Jouer en boucle');
   P.el.fade.classList.toggle('on', P.fading);
   P.el.fade.querySelector('span').textContent = P.fading ? 'Annuler' : 'Fade out';
-  P.el.fade.title = P.fading ? 'Annuler le fondu et continuer' : 'Baisse le son sur ' + FADE_S + ' s puis met en pause';
+  P.el.fade.title = P.fading ? 'Annuler le fondu et continuer' : 'Baisse le son sur ' + FADE_S + ' s puis retire la piste';
   P.el.fade.disabled = !P.fading && !playing;
 }
 function updatePlayerTime(P){ if (P.el) P.el.time.textContent = fmt(P.audio.currentTime) + ' / ' + fmt(P.audio.duration); }
