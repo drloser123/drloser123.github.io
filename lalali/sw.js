@@ -1,6 +1,6 @@
 // Lalali hors ligne : la page vient du réseau quand il y en a (toujours à jour),
 // sinon de la dernière copie gardée. La musique, elle, est lue directement sur le disque.
-const CACHE = 'lalali-v1';
+const CACHE = 'lalali-v2';
 const FILES = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

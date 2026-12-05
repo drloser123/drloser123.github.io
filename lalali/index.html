@@ -114,7 +114,16 @@ ul,ol{list-style:none;margin:0;padding:0}
 #plList .pl-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #plList .count{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 #plList li.playing .pl-name::after{content:" ♪";color:var(--accent)}
-#plList .tw{width:12px;flex:none;color:var(--muted);font-size:11px;text-align:center}
+#plList .tw{width:12px;flex:none;align-self:stretch;display:flex;align-items:center;justify-content:center;position:relative;color:var(--muted);font-size:11px}
+/* Branches de l'arborescence : │ ├ └ dessinés en CSS, alignés sous la flèche de la liste parente */
+#plList{--branch:color-mix(in srgb, var(--muted) 55%, transparent)}
+#plList .tw.open::after{content:"";position:absolute;left:6px;top:calc(50% + 7px);bottom:-8px;border-left:1px solid var(--branch)}
+#plList .gd{display:flex;flex:none;align-self:stretch;margin:-8px -8px -8px 0}
+#plList .gd i{width:16px;flex:none;position:relative}
+#plList .gd i.v::before,#plList .gd i.t::before{content:"";position:absolute;left:6px;top:0;bottom:0;border-left:1px solid var(--branch)}
+#plList .gd i.t::after,#plList .gd i.e::after{content:"";position:absolute;left:6px;top:0;height:50%;width:10px;border-bottom:1px solid var(--branch)}
+#plList .gd i.e::after{border-left:1px solid var(--branch);border-bottom-left-radius:6px}
+#plList li.leaf .gd i:last-child::after{width:20px}
 #plList .sub{visibility:hidden;padding:0 5px}
 #plList li:hover .sub{visibility:visible}
 .acts{display:flex;gap:1px;flex:none}
@@ -814,12 +823,15 @@ function modeButtons(plId){
 function renderPlaylists(){
   const ul = $('#plList'); ul.innerHTML = '';
   $('#plListEmpty').hidden = S.playlists.length > 0;
-  const rec = (parentId, depth) => {
-    for (const pl of childrenOf(parentId)){
-      const kids = childrenOf(pl.id);
-      const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (listPlayerOf(pl.id) ? ' playing' : ''), draggable:'true', title: pathName(pl) });
-      li.style.paddingLeft = (6 + depth * 16) + 'px';
-      const tw = el('span', { class:'tw' }, kids.length ? (pl.collapsed ? '▸' : '▾') : '');
+  // trail : pour chaque niveau au-dessus, la branche continue-t-elle plus bas ? (trait vertical │)
+  const rec = (parentId, depth, trail) => {
+    const sibs = childrenOf(parentId);
+    sibs.forEach((pl, i) => {
+      const kids = childrenOf(pl.id), last = i === sibs.length - 1;
+      const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (listPlayerOf(pl.id) ? ' playing' : '') + (kids.length ? '' : ' leaf'), draggable:'true', title: pathName(pl) });
+      li.style.paddingLeft = '6px';
+      if (depth) li.append(el('span', { class:'gd' }, ...trail.map(c => el('i', { class: c ? 'v' : '' })), el('i', { class: last ? 'e' : 't' })));
+      const tw = el('span', { class: 'tw' + (kids.length && !pl.collapsed ? ' open' : '') }, kids.length ? (pl.collapsed ? '▸' : '▾') : '');
       tw.onclick = e => { if (!kids.length) return; e.stopPropagation(); pl.collapsed = !pl.collapsed; save(); renderPlaylists(); };
       const sub = el('button', { class:'icon sub', title:'Ajouter une sous-liste' }, '＋');
       sub.onclick = e => { e.stopPropagation(); newPlaylist(pl.id); };
@@ -836,10 +848,10 @@ function renderPlaylists(){
         if (dragData.type === 'item'){ dropInto(pl, null); toast('Déplacé dans « ' + pl.name + ' »'); }
       };
       ul.append(li);
-      if (kids.length && !pl.collapsed) rec(pl.id, depth + 1);
-    }
+      if (kids.length && !pl.collapsed) rec(pl.id, depth + 1, depth ? [...trail, !last] : []);
+    });
   };
-  rec(null, 0);
+  rec(null, 0, []);
 }
 // Déposer une liste dans le vide de la colonne = la remettre au premier niveau
 $('#plTreeZone').ondragover = e => { if (dragData && dragData.type === 'list') e.preventDefault(); };
