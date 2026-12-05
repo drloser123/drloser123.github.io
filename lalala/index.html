@@ -310,7 +310,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:grid;gri
   <aside>
     <div class="splitter" id="splitSide" title="Glisser pour redimensionner (double-clic : taille par défaut)"></div>
     <div class="pane-head"><h2>Listes de lecture</h2><button class="icon" id="newPl" title="Nouvelle liste">＋</button></div>
-    <div class="pl-search"><input type="search" id="plSearch" placeholder="Chercher un morceau…" title="Chercher un morceau : seules les listes qui le contiennent restent affichées (⌘F ou Ctrl+F) · Entrée : ouvrir la première · Échap : effacer" autocomplete="off" spellcheck="false"><div id="plSearchInfo" hidden></div></div>
+    <div class="pl-search"><input type="search" id="plSearch" placeholder="Chercher un morceau ou une liste…" title="Chercher un morceau ou une liste : seules les listes trouvées restent affichées (⌘F ou Ctrl+F) · Entrée : ouvrir la première · Échap : effacer" autocomplete="off" spellcheck="false"><div id="plSearchInfo" hidden></div></div>
     <div class="scroll" id="plTreeZone"><ul id="plList"></ul><div id="plListEmpty" class="empty">Aucune liste.<br><a href="#" id="newPl2">Créer une liste</a></div></div>
   </aside>
 
@@ -859,26 +859,29 @@ function modeButtons(plId){
     mk('loop', IC.repeat, 'Lecture en boucle'));
   return acts;
 }
-/* ---------- Recherche : n'affiche que les listes qui contiennent le morceau cherché (et leurs listes parentes) ---------- */
+/* ---------- Recherche : n'affiche que les listes trouvées, par leur nom ou celui d'un morceau (et leurs listes parentes) ---------- */
 const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // sans accents ni majuscules
 let plQuery = '';
 const itemMatches = it => !!plQuery && (fold(displayName(it.path)).includes(plQuery) || fold(baseName(it.path)).includes(plQuery));
 function searchHits(){
-  const hits = new Map(), related = new Set();      // listes trouvées (et combien de morceaux) · leurs listes parentes
-  if (!plQuery) return { hits, related };
+  // hits : listes trouvées (combien de morceaux, trouvée par son nom ?) · related : leurs listes parentes
+  // inside : sous-listes d'une liste trouvée par son nom (affichées avec elle)
+  const hits = new Map(), related = new Set(), inside = new Set();
+  if (!plQuery) return { hits, related, inside };
   for (const pl of S.playlists){
-    const n = pl.items.filter(itemMatches).length;
-    if (!n) continue;
-    hits.set(pl.id, { n });
+    const n = pl.items.filter(itemMatches).length, byName = fold(pl.name).includes(plQuery);
+    if (!n && !byName) continue;
+    hits.set(pl.id, { n, byName });
     for (let a = plById(pl.parentId); a && !related.has(a.id); a = plById(a.parentId)) related.add(a.id);
+    if (byName) for (const d of descendants(pl)) inside.add(d.id);
   }
-  return { hits, related };
+  return { hits, related, inside };
 }
 function showSearchInfo(hits){
   const info = $('#plSearchInfo'); info.hidden = !plQuery;
   if (!plQuery) return;
   let t = 0; hits.forEach(h => t += h.n);
-  info.textContent = !hits.size ? 'Aucun morceau trouvé'
+  info.textContent = !hits.size ? 'Aucun résultat'
     : hits.size + ' liste' + (hits.size > 1 ? 's' : '') + (t ? ' · ' + t + ' morceau' + (t > 1 ? 'x' : '') : '');
 }
 function markHits(){                                // morceaux trouvés dans la liste ouverte
@@ -890,15 +893,16 @@ function markHits(){                                // morceaux trouvés dans la
 function renderPlaylists(){
   const ul = $('#plList'); ul.innerHTML = '';
   $('#plListEmpty').hidden = S.playlists.length > 0;
-  const { hits, related } = searchHits();
+  const { hits, related, inside } = searchHits();
   showSearchInfo(hits);
   // trail : pour chaque niveau au-dessus, la branche continue-t-elle plus bas ? (trait vertical │)
-  const shown = pl => !plQuery || hits.has(pl.id) || related.has(pl.id);   // en recherche : seulement les listes utiles
+  const shown = pl => !plQuery || hits.has(pl.id) || related.has(pl.id) || inside.has(pl.id);   // en recherche : seulement les listes utiles
   const rec = (parentId, depth, trail) => {
     const sibs = childrenOf(parentId).filter(shown);
     sibs.forEach((pl, i) => {
       const kids = childrenOf(pl.id).filter(shown), last = i === sibs.length - 1, h = hits.get(pl.id);
-      const open = kids.length > 0 && (plQuery ? related.has(pl.id) : !pl.collapsed);   // en recherche : déplié jusqu'aux listes trouvées
+      const open = kids.length > 0 && (plQuery   // en recherche : déplié jusqu'aux listes trouvées, et une liste trouvée par son nom montre ses sous-listes
+        ? related.has(pl.id) || (h && h.byName) || (inside.has(pl.id) && !pl.collapsed) : !pl.collapsed);
       const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (Q && Q.plId === pl.id && !Q.ended ? ' playing' : '') + (kids.length ? '' : ' leaf')
         + (h ? ' hit' : ''), draggable:'true', title: pathName(pl) });
       li.style.paddingLeft = '6px';
