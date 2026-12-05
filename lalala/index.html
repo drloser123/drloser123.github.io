@@ -130,6 +130,13 @@ ul,ol{list-style:none;margin:0;padding:0}
 #plList .acts{display:none}
 #plList li:hover .acts,#plList li.active .acts,#plList li.playing .acts{display:flex}
 #plList li:hover .count,#plList li.active .count,#plList li.playing .count{display:none}
+/* Recherche dans les listes */
+.pl-search{padding:0 14px 8px}
+#plSearchInfo{font-size:12px;color:var(--muted);padding:6px 2px 0}
+#plList.searching li.dim{opacity:.4}
+#plList li.hit .pl-name,#plList .count.found{color:var(--accent);font-weight:600}
+.item.hit{box-shadow:inset 3px 0 0 var(--accent)}
+.item.hit input.name{font-weight:600}
 .pm{border:none;padding:3px;border-radius:5px;color:var(--muted);display:flex;align-items:center}
 .pm:hover{color:var(--accent);background:var(--panel)}
 .pm.pause{color:var(--accent)}
@@ -304,6 +311,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:grid;gri
   <aside>
     <div class="splitter" id="splitSide" title="Glisser pour redimensionner (double-clic : taille par défaut)"></div>
     <div class="pane-head"><h2>Listes de lecture</h2><button class="icon" id="newPl" title="Nouvelle liste">＋</button></div>
+    <div class="pl-search"><input type="search" id="plSearch" placeholder="Chercher un morceau ou une liste…" title="Chercher un morceau ou une liste (⌘F ou Ctrl+F) · Entrée : ouvrir la première liste trouvée · Échap : effacer" autocomplete="off" spellcheck="false"><div id="plSearchInfo" hidden></div></div>
     <div class="scroll" id="plTreeZone"><ul id="plList"></ul><div id="plListEmpty" class="empty">Aucune liste.<br><a href="#" id="newPl2">Créer une liste</a></div></div>
   </aside>
 
@@ -852,23 +860,60 @@ function modeButtons(plId){
     mk('loop', IC.repeat, 'Lecture en boucle'));
   return acts;
 }
+/* ---------- Recherche dans les listes : met en évidence celles qui contiennent le nom tapé ---------- */
+const fold = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();   // sans accents ni majuscules
+let plQuery = '';
+const itemMatches = it => !!plQuery && (fold(displayName(it.path)).includes(plQuery) || fold(baseName(it.path)).includes(plQuery));
+function searchHits(){
+  const hits = new Map(), related = new Set();      // listes trouvées (et combien de morceaux) · leurs listes parentes
+  if (!plQuery) return { hits, related };
+  for (const pl of S.playlists){
+    const n = pl.items.filter(itemMatches).length;
+    if (!n && !fold(pl.name).includes(plQuery)) continue;
+    hits.set(pl.id, { n });
+    for (let a = plById(pl.parentId); a && !related.has(a.id); a = plById(a.parentId)) related.add(a.id);
+  }
+  return { hits, related };
+}
+function showSearchInfo(hits){
+  const info = $('#plSearchInfo'); info.hidden = !plQuery;
+  if (!plQuery) return;
+  let t = 0; hits.forEach(h => t += h.n);
+  info.textContent = !hits.size ? 'Aucun résultat'
+    : hits.size + ' liste' + (hits.size > 1 ? 's' : '') + (t ? ' · ' + t + ' morceau' + (t > 1 ? 'x' : '') : '');
+}
+function markHits(){                                // morceaux trouvés dans la liste ouverte
+  const pl = curPl(); if (!pl) return;
+  const byId = new Map(pl.items.map(it => [it.id, it]));
+  document.querySelectorAll('#items .item').forEach(li => li.classList.toggle('hit', itemMatches(byId.get(li.dataset.id) || { path:'' })));
+}
+
 function renderPlaylists(){
   const ul = $('#plList'); ul.innerHTML = '';
   $('#plListEmpty').hidden = S.playlists.length > 0;
+  const { hits, related } = searchHits();
+  ul.classList.toggle('searching', !!plQuery);
+  showSearchInfo(hits);
   // trail : pour chaque niveau au-dessus, la branche continue-t-elle plus bas ? (trait vertical │)
   const rec = (parentId, depth, trail) => {
     const sibs = childrenOf(parentId);
     sibs.forEach((pl, i) => {
-      const kids = childrenOf(pl.id), last = i === sibs.length - 1;
-      const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (Q && Q.plId === pl.id && !Q.ended ? ' playing' : '') + (kids.length ? '' : ' leaf'), draggable:'true', title: pathName(pl) });
+      const kids = childrenOf(pl.id), last = i === sibs.length - 1, h = hits.get(pl.id);
+      const open = kids.length > 0 && (plQuery && related.has(pl.id) || !pl.collapsed);   // en recherche : on déplie jusqu'aux listes trouvées
+      const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (Q && Q.plId === pl.id && !Q.ended ? ' playing' : '') + (kids.length ? '' : ' leaf')
+        + (h ? ' hit' : plQuery && !related.has(pl.id) ? ' dim' : ''), draggable:'true', title: pathName(pl) });
       li.style.paddingLeft = '6px';
       if (depth) li.append(el('span', { class:'gd' }, ...trail.map(c => el('i', { class: c ? 'v' : '' })), el('i', { class: last ? 'e' : 't' })));
-      const tw = el('span', { class: 'tw' + (kids.length && !pl.collapsed ? ' open' : '') }, kids.length ? (pl.collapsed ? '▸' : '▾') : '');
+      const tw = el('span', { class: 'tw' + (open ? ' open' : '') }, kids.length ? (open ? '▾' : '▸') : '');
       tw.onclick = e => { if (!kids.length) return; e.stopPropagation(); pl.collapsed = !pl.collapsed; save(); renderPlaylists(); };
       const sub = el('button', { class:'icon sub', title:'Ajouter une sous-liste' }, '＋');
       sub.onclick = e => { e.stopPropagation(); newPlaylist(pl.id); };
-      li.append(tw, el('span', { class:'pl-name' }, pl.name), modeButtons(pl.id), el('span', { class:'count' }, String(totalCount(pl))), sub);
-      li.onclick = () => openList(pl.id);
+      li.append(tw, el('span', { class:'pl-name' }, pl.name), modeButtons(pl.id), el('span', { class: 'count' + (h && h.n ? ' found' : ''), title: h && h.n ? h.n + ' trouvé' + (h.n > 1 ? 's' : '') : '' }, String(h && h.n ? h.n : totalCount(pl))), sub);
+      li.onclick = () => {
+        openList(pl.id);
+        const f = plQuery && document.querySelector('#items .item.hit');
+        if (f) f.scrollIntoView({ block:'center' });
+      };
       li.ondragstart = e => { dragData = { type:'list', id: pl.id }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', pl.name); };
       li.ondragover = e => { if (dragData && dragData.id !== pl.id){ e.preventDefault(); li.classList.add('drop'); } };
       li.ondragleave = () => li.classList.remove('drop');
@@ -880,7 +925,7 @@ function renderPlaylists(){
         if (dragData.type === 'item'){ dropInto(pl, null); toast('Déplacé dans « ' + pl.name + ' »'); }
       };
       ul.append(li);
-      if (kids.length && !pl.collapsed) rec(pl.id, depth + 1, depth ? [...trail, !last] : []);
+      if (open) rec(pl.id, depth + 1, depth ? [...trail, !last] : []);
     });
   };
   rec(null, 0, []);
@@ -917,6 +962,7 @@ function renderPlaylist(){
   const ol = $('#items'); ol.innerHTML = '';
   miniObs.disconnect();                 // les anciennes lignes disparaissent : on arrête de les surveiller
   renderItems(pl, ol, pl.id);
+  markHits();
   if (!pl.items.length && !subs.length){
     const open = el('a', { href:'#' }, 'Ouvre la bibliothèque');
     open.onclick = e => { e.preventDefault(); setLibOpen(true); };
@@ -1128,6 +1174,11 @@ $('#plSub').onclick = () => { const pl = curPl(); if (pl) newPlaylist(pl.id); };
 $('#newPl2').onclick = e => { e.preventDefault(); newPlaylist(); };
 $('#plTitle').onchange = () => { const pl = curPl(); if (!pl) return; pl.name = $('#plTitle').value.trim() || 'Sans titre'; $('#plTitle').value = pl.name; save(); renderPlaylists(); updateNow(); };
 $('#plTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('#plSearch').oninput = () => { plQuery = fold($('#plSearch').value.trim()); renderPlaylists(); markHits(); };
+$('#plSearch').onkeydown = e => {
+  if (e.key === 'Escape'){ e.target.value = ''; e.target.oninput(); e.target.blur(); }
+  else if (e.key === 'Enter'){ const f = document.querySelector('#plList li.hit'); if (f) f.click(); }
+};
 function showPlVol(pl){
   const v = +$('#plVol').value, parent = chainGain(plById(pl.parentId));
   $('#plVolLbl').textContent = v + ' %'; $('#plVolLbl').classList.toggle('boost', v > 100);
@@ -1734,6 +1785,7 @@ if ('mediaSession' in navigator){
   } catch(e){}
 }
 document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyF'){ e.preventDefault(); $('#plSearch').focus(); $('#plSearch').select(); return; }
   const act = document.activeElement, tag = (act && act.tagName) || '';
   if (tag === 'INPUT' && act.type !== 'range') return;      // on tape du texte
   if ((e.code === 'Space' || e.code === 'KeyF') && e.repeat) return;
