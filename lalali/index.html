@@ -1017,7 +1017,7 @@ function renderItems(pl, ol, rootId){
     oneB.onclick = () => {
       const P = playerOfItem(it.id);
       if (!P) return playTrack(it.path, it.id);
-      if (isOnce(P)) return togglePlayer(P);                          // déjà « seul » : lecture / pause
+      if (players.some(Q => Q.itemId === it.id && isOnce(Q))) return playTrack(it.path, it.id);   // déjà « seul » : on le relance une fois de plus, en parallèle
       // il joue déjà autrement : il s'arrêtera à la fin de ce morceau
       if (P.kind === 'track'){ P.repeat = 'off'; P.audio.loop = false; }
       else { P.stopAfter = true; if (P.repeat === 'one'){ P.repeat = 'off'; P.audio.loop = false; } }
@@ -1058,10 +1058,9 @@ function refreshLoopBtns(){
     b.title = !P ? 'Jouer à partir de ce morceau et enchaîner la suite (en plus de ce qui joue déjà)' : P.audio.paused ? 'Reprendre' : 'Mettre en pause';
   });
   document.querySelectorAll('#items .one1').forEach(b => {
-    const P = playerOfItem(b.dataset.id), on = !!P && isOnce(P), paused = on && P.audio.paused;
+    const on = players.some(Q => Q.itemId === b.dataset.id && isOnce(Q));
     b.classList.toggle('on', on);
-    b.classList.toggle('paused', paused);
-    b.title = !on ? 'Jouer seul : ce morceau une fois, sans la suite de la liste (en plus de ce qui joue déjà)' : paused ? 'Reprendre' : 'Mettre en pause';
+    b.title = !on ? 'Jouer seul : ce morceau une fois, sans la suite de la liste (en plus de ce qui joue déjà)' : 'Le rejouer une fois de plus, par-dessus (pause et reprise : dans le lecteur en bas)';
   });
   document.querySelectorAll('#items .loop1').forEach(b => {
     const P = playerOfItem(b.dataset.id), on = !!P && P.repeat === 'one', paused = on && P.audio.paused;
