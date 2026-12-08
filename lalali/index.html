@@ -159,8 +159,8 @@ input.title{font-size:20px;font-weight:650;padding:4px 6px;flex:1;min-width:120p
 .plvol .v{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 .plvol .v.boost{color:var(--accent)}
 .plvol .eff{color:var(--muted);opacity:.8}
-.colheads{display:grid;grid-template-columns:18px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 170px 30px;gap:8px;padding:4px 8px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);margin:0 8px}
-.item{display:grid;grid-template-columns:18px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 170px 30px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;position:relative}
+.colheads{display:grid;grid-template-columns:18px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 50px 170px 30px;gap:8px;padding:4px 8px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);margin:0 8px}
+.item{display:grid;grid-template-columns:18px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 50px 170px 30px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;position:relative}
 .item:hover{background:var(--hover)}
 .item.current{background:var(--accent-soft)}
 .item.missing{opacity:.5}
@@ -183,6 +183,8 @@ body .item.current.live .eq i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{0%,100%{height:3px}50%{height:12px}}
 .namecell{min-width:0}
 .minicell{min-width:0;height:26px}
+.dur{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.colheads .dur-h{text-align:right}
 .minicell canvas{width:100%;height:100%;display:block;cursor:pointer}
 .rowbtn{position:relative;width:30px;height:28px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);opacity:.45}
 .item:hover .rowbtn{opacity:1}
@@ -204,7 +206,7 @@ button.rowbtn.on.paused{opacity:.55}
 #rescanBtn.spin{animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .lib-count{padding:0 16px 6px;color:var(--muted);font-size:12px}
-#lib li{display:grid;grid-template-columns:30px minmax(0,1fr) 30px;gap:6px;align-items:center;padding:4px 6px;border-radius:8px;cursor:grab}
+#lib li{display:grid;grid-template-columns:30px minmax(0,1fr) auto 30px;gap:6px;align-items:center;padding:4px 6px;border-radius:8px;cursor:grab}
 #lib li:hover{background:var(--hover)}
 #lib li.current{background:var(--accent-soft)}
 #lib .lname{display:block;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -308,7 +310,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:flex;fle
         <button class="icon danger" id="plDelete" title="Supprimer la liste">Supprimer</button>
       </div>
       <div class="pl-meta"><span id="plMetaTxt"></span><label class="plvol" title="Volume de toute la liste : monte ou baisse tous ses morceaux (et ses sous-listes) en gardant leurs réglages. Double-clic : 100 %"><span id="plVolIcon"></span>Volume de la liste <input type="range" id="plVol" min="0" max="200" step="1"><span class="v" id="plVolLbl">100 %</span><span class="eff" id="plVolEff"></span></label></div>
-      <div class="colheads"><span></span><span>#</span><span></span><span></span><span>Titre</span><span>Aperçu</span><span>Volume</span><span></span></div>
+      <div class="colheads"><span></span><span>#</span><span></span><span></span><span>Titre</span><span>Aperçu</span><span class="dur-h">Durée</span><span>Volume</span><span></span></div>
       <div class="scroll"><ol id="items"></ol><div id="subs"></div></div>
     </div>
   </section>
@@ -931,6 +933,7 @@ function renderPlaylist(){
   showPlVol(pl);
 
   const ol = $('#items'); ol.innerHTML = '';
+  document.querySelectorAll('#items .dur, #subs .dur').forEach(x => durObs.unobserve(x));
   miniObs.disconnect();                 // les anciennes lignes disparaissent : on arrête de les surveiller
   renderItems(pl, ol, pl.id);
   markHits();
@@ -1034,7 +1037,7 @@ function renderItems(pl, ol, rootId){
       playTrack(it.path, it.id, { loop: true });
     };
 
-    li.append(grip, num, oneB, loopB, nameCell, waveCell, volCell, rm);
+    li.append(grip, num, oneB, loopB, nameCell, waveCell, durCell(key), volCell, rm);
     ol.append(li);
   });
 }
@@ -1072,7 +1075,7 @@ function refreshLoopBtns(){
 
 /* ---------- Rendu : bibliothèque ---------- */
 function renderLib(){
-  const ul = $('#lib'); ul.innerHTML = '';
+  const ul = $('#lib'); ul.querySelectorAll('.dur').forEach(x => durObs.unobserve(x)); ul.innerHTML = '';
   $('#libEmpty').hidden = lib.size > 0;
   if (!lib.size){ $('#libCount').textContent = ''; libFiltered = []; return; }
   const q = $('#search').value.trim().toLowerCase();
@@ -1098,7 +1101,7 @@ function renderLib(){
     };
     const add = el('button', { class:'icon', title:'Ajouter à la liste ouverte' }, '＋');
     add.onclick = () => addToPl(curPl(), [p]);
-    li.append(play, cell, add);
+    li.append(play, cell, durCell(p), add);
     frag.append(li);
   }
   ul.append(frag);
@@ -1248,6 +1251,7 @@ function newPlayer(kind, opts){
   a.onloadedmetadata = () => {
     if (P.pendingSeek != null && a.duration) a.currentTime = P.pendingSeek * a.duration;
     P.pendingSeek = null; updatePlayerTime(P); drawPlayerWave(P);
+    if (P.key) setDur(P.key, a.duration);
   };
   a.onplaying = () => { P.errCount = 0; };
   a.onended = () => playerNext(P, true);
@@ -1557,6 +1561,7 @@ async function buildPeaks(key){
   // basse fréquence d'échantillonnage : suffisant pour l'enveloppe et léger en mémoire (morceaux longs)
   const octx = new OfflineAudioContext(1, 1, f.size > 30e6 ? 3000 : 8000);
   const buf = await octx.decodeAudioData(await f.arrayBuffer());
+  setDur(key, buf.duration);
   const chans = []; for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) chans.push(buf.getChannelData(c));
   const len = buf.length, step = len / WAVE_N, raw = new Float32Array(WAVE_N);
   let max = 0;
@@ -1621,6 +1626,63 @@ function drawMini(cv){
   if (!waveCache.has(key)) return;           // pas encore calculée : on attend
   const li = cv.closest('.item'), P = li && playerOfItem(li.dataset.id);
   drawPeaks(cv, waveCache.get(key), P && P.audio.duration ? P.audio.currentTime / P.audio.duration : null, 2);
+}
+/* ---------- Durée des morceaux : lue dans l'en-tête du fichier (rapide), gardée en cache ---------- */
+const durCache = new Map(), durWait = new Map(), durFails = new Map(), durQueue = [];   // clés = chemins de la bibliothèque
+let durActive = 0;
+function fmtDur(s){
+  if (!(s > 0) || !isFinite(s)) return '';
+  s = Math.round(s);
+  const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = String(s % 60).padStart(2, '0');
+  return h ? h + ':' + String(m).padStart(2, '0') + ':' + x : m + ':' + x;
+}
+function setDur(key, d){                       // connue (en-tête, forme d'onde ou lecture) : on remplit toutes les cases de ce morceau
+  if (!key || !(d > 0) || !isFinite(d) || durCache.get(key) === d) return;
+  durCache.set(key, d);
+  document.querySelectorAll('.dur[data-key]').forEach(s => { if (s.dataset.key === key) s.textContent = fmtDur(d); });
+}
+function durFor(key){
+  if (durCache.has(key)) return Promise.resolve(durCache.get(key));
+  if (!durWait.has(key)) durWait.set(key, new Promise(res => { durQueue.push({ key, res }); pumpDur(); }));
+  return durWait.get(key);
+}
+function pumpDur(){                            // 3 lectures à la fois au plus
+  while (durActive < 3 && durQueue.length){
+    const job = durQueue.shift(); durActive++;
+    readDur(job.key).catch(() => null).then(d => {
+      durActive--; durWait.delete(job.key);
+      if (d > 0 && isFinite(d)) setDur(job.key, d); else durFails.set(job.key, (durFails.get(job.key) || 0) + 1);
+      job.res(d); pumpDur();
+    });
+  }
+}
+async function readDur(key){
+  const entry = lib.get(key); if (!entry) return null;
+  const f = await entry.getFile(), sig = f.size + ':' + f.lastModified;
+  try { const c = await idbGet('dur:' + key); if (c && c.sig === sig && c.d > 0) return c.d; } catch(e){}
+  const url = URL.createObjectURL(f), a = new Audio();
+  try {
+    const d = await new Promise((res, rej) => {
+      const t = setTimeout(() => rej(new Error('délai dépassé')), 15000);
+      a.onloadedmetadata = () => { clearTimeout(t); res(a.duration); };
+      a.onerror = () => { clearTimeout(t); rej(new Error('illisible')); };
+      a.preload = 'metadata'; a.src = url;
+    });
+    if (d > 0 && isFinite(d)) try { await idbSet('dur:' + key, { sig, d }); } catch(e){}
+    return d;
+  } finally { a.onloadedmetadata = a.onerror = null; a.removeAttribute('src'); a.load(); URL.revokeObjectURL(url); }
+}
+const durObs = new IntersectionObserver(entries => {
+  for (const e of entries){
+    if (!e.isIntersecting) continue;
+    durObs.unobserve(e.target);
+    durFor(e.target.dataset.key);
+  }
+}, { rootMargin: '300px 0px' });
+function durCell(key){                         // case « durée » d'une ligne (liste ou bibliothèque)
+  const s = el('span', { class:'dur' }, key && durCache.has(key) ? fmtDur(durCache.get(key)) : '');
+  if (key){ s.dataset.key = key; if (!durCache.has(key) && (durFails.get(key) || 0) < 2) durObs.observe(s); }
+  return s;
 }
 const miniObs = new IntersectionObserver(entries => {
   for (const e of entries){
