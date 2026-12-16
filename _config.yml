@@ -16,6 +16,9 @@ exclude:
   - fiches-reflexes/
   - lalala/
   - lalali/
+  - jdr/
+  - pnj/
+  - terre-et-demeures/
   - site-root/
   - Gemfile
   - Gemfile.lock

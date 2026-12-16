@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Archétypes de PNJ</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%232a0d1a'/><circle cx='32' cy='25' r='12' fill='%23f3ecee'/><path d='M12 58c2-12 10-18 20-18s18 6 20 18z' fill='%23f3ecee'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday : antisèche de MJ, dense, lisible d'un coup d'œil en partie
+   IDEA la feuille de service d'un tournage : une ligne par rôle, le casting, la direction d'acteur
+   PICTURE le tableau lui-même, sous un titre modeste
+   COLOUR blanc, encre prune, une couleur par famille en marque de ligne
+   TYPE Big Shoulders Display + Source Sans 3
+   LAYOUT trois colonnes par ligne (rôle, casting, à jouer), empilées sur téléphone */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141012);--ink:light-dark(#1c1418,#f3ecee);--soft:light-dark(#6b5c63,#b3a4aa);--line:light-dark(#ebe3df,#2f262a);--chip:light-dark(#f5efec,#221a1d);--m:light-dark(#c0172f,#ff5a6e);--h:light-dark(#1f6f9b,#5fb4e6);--p:light-dark(#7a46c4,#b48cf0);--a:light-dark(#c45a0a,#f39a4f);--c:light-dark(#9a7300,#e0b73a)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(4vw,16px)}
+h1{font:900 clamp(34px,5vw,48px)/1.05 "Big Shoulders Display",Impact,sans-serif;margin:0 0 6px}
+.lead{margin:0 0 16px;color:var(--soft);max-width:75ch}
+.lead b{color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+.f{font:600 15px "Source Sans 3",sans-serif;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+.f[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.f:focus-visible,#q:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#q{font:16px "Source Sans 3",sans-serif;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 200px;max-width:320px;margin-left:auto}
+h2{font:800 26px/1.1 "Big Shoulders Display",Impact,sans-serif;margin:26px 0 4px;color:var(--g)}
+.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1.6fr) minmax(0,1fr);gap:6px 20px;padding:10px 0 10px 12px;border-bottom:1px solid var(--line);border-left:3px solid var(--g)}
+.row h3{margin:0;font:700 16px/1.25 "Source Sans 3",sans-serif}
+.cast p{margin:0 0 3px}
+.cast b{font-weight:700}
+.cast i{font-style:normal;color:var(--soft)}
+.play{margin:0;color:var(--soft)}
+.play b{color:var(--g);font-weight:700}
+.empty{padding:30px 0;color:var(--soft)}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}#q{max-width:none;margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>Archétypes de PNJ</h1>
+ <p class="lead">Choisis un archétype, pense au personnage, pique-lui un ou deux traits. <b>Méthode express :</b> une voix, un tic, un désir immédiat.</p>
+ <div class="bar" id="bar"><input id="q" type="search" placeholder="Chercher un nom, un trait…" aria-label="Chercher"></div>
+ <main id="list"></main>
+</div>
+<script>
+{
+const G={m:"Méchants",h:"Héros et combattants",p:"Puissants et sages",a:"Alliés et gens du peuple",c:"Comiques"};
+const D=[
+["m","Le méchant noble décadent",[["Baron Harkonnen","Dune","Obèse, cruel, jouisseur, au-dessus de toute morale. Parle lentement, savoure ses phrases."],["Joffrey Baratheon","Game of Thrones","Roi-enfant sadique et lâche, colères capricieuses, adore humilier."]],"Voix traînante, regard qui ne se pose jamais sur les « petites gens », besoin constant d'être flatté."],
+["m","Le méchant raffiné et courtois",[["Hans Landa","Inglourious Basterds","Poli, enjoué, polyglotte, terriblement perspicace. Le danger vient de sa gentillesse."],["Hannibal Lecter","Le Silence des agneaux","Cultivé, calme absolu, curieux des autres, manipulateur."]],"Ne jamais hausser la voix, sourire, poser des questions personnelles. Plus il est aimable, plus on doit avoir peur."],
+["m","Le seigneur sombre",[["Dark Vador","Star Wars","Présence écrasante, phrases courtes, autorité sans appel, colère froide."],["Saroumane","Le Seigneur des anneaux","Ancien sage corrompu, voix grave et persuasive, mépris pour la faiblesse."]],"Peu de mots, ton grave, silences pesants. Il ne négocie pas, il ordonne."],
+["m","Le patriarche impitoyable",[["Vito Corleone","Le Parrain","Voix basse et rauque, calme, la famille avant tout, rend des services qu'on lui devra."],["Tywin Lannister","Game of Thrones","Froid, calculateur, méprise la faiblesse, même chez ses enfants."]],"Parler doucement pour obliger les autres à se pencher, ne montrer aucune émotion, proposer un « arrangement »."],
+["m","La brute",[["Bane","The Dark Knight Rises","Force brute mais intelligent, voix étrange et posée, idéologue."],["Biff Tannen","Retour vers le futur","Brute de quartier, bête, vantard, lâche quand on lui tient tête."]],"Parler fort, envahir l'espace. Biff pour un bandit de bas étage, Bane pour un chef de guerre."],
+["m","Les manipulateurs de cour",[["Cersei Lannister","Game of Thrones","Fière, paranoïaque, prête à tout pour ses enfants et le pouvoir, un verre de vin à la main."],["Littlefinger","Game of Thrones","Souriant, discret, tisse sa toile patiemment, ne dit jamais ce qu'il veut."]],"Compliments à double sens, sourire en coin, savoir quelque chose sur chacun."],
+["m","La femme fatale",[["Catherine Tramell","Basic Instinct","Séduisante, provocatrice, joueuse, toujours en contrôle, impossible de savoir si elle ment."],["Catwoman","Batman","Féline, ironique, voleuse, ni alliée ni ennemie, flirte avec le danger."]],"Voix basse et lente, regard appuyé, jouer avec un objet. Parfaite en informatrice ou commanditaire louche."],
+["m","Le traître charmeur",[["Loki","Marvel","Brillant, théâtral, menteur compulsif, jaloux, jamais sûr de quel côté il est."],["Jordan Belfort","Le Loup de Wall Street","Vendeur hypnotique, excès en tout, promet la fortune à qui l'écoute."]],"Parler vite, flatter les PJ, promesses trop belles, et un plan B où il les sacrifie."],
+["m","La sorcière inquiétante",[["Maléfique","La Belle au bois dormant","Majestueuse, rancunière, élégance menaçante, malédictions théâtrales."],["Mélisandre","Game of Thrones","Prêtresse rouge, calme, certaine de voir l'avenir, prête aux sacrifices."]],"Phrases prophétiques, ne jamais se presser, sourire quand on la menace."],
+["m","Le fanatique",[["Le Grand Moineau","Game of Thrones","Humble en apparence, pieds nus, douceur inflexible, juge les puissants."],["Immortan Joe","Mad Max : Fury Road","Chef de culte, se fait vénérer, contrôle par la peur et la promesse."]],"Citations sacrées, certitude absolue, regarder les PJ comme des pécheurs à sauver ou à punir."],
+["m","Le bureaucrate et le petit chef",[["Carter Burke","Aliens","Cadre souriant, sacrifierait n'importe qui pour la compagnie."],["Dwight Schrute","The Office","Petit chef zélé, obsédé par le règlement et sa propre importance."]],"« C'est la procédure. » Burke pour un traître, Dwight pour un garde ou un intendant comique."],
+["m","Le serviteur rampant",[["Gollum","Le Seigneur des anneaux","Double personnalité, voix sifflante, obsédé par un objet, utile mais traître."],["Smithers","Les Simpson","Dévoué jusqu'à l'adoration à M. Burns, flagorneur."]],"Se courber, chuchoter, « oui maître », et vendre les PJ au plus offrant."],
+["m","Le fou imprévisible",[["Le Joker","The Dark Knight","Chaos pur, rires, histoires contradictoires sur ses cicatrices."],["Beetlejuice","Beetlejuice","Grossier, hyperactif, farceur, toujours en train de négocier."]],"Changer de ton sans prévenir, rire au mauvais moment. Démon, fée malicieuse, cultiste dérangé."],
+["h","L'aventurier canaille",[["Han Solo","Star Wars","Cynique, vantard, cœur d'or caché, toujours fauché."],["Jack Sparrow","Pirates des Caraïbes","Excentrique, semble ivre, ment comme il respire, toujours un coup d'avance (ou pas)."]],"Répliques ironiques, nonchalance. Idéal pour un contrebandier ou un rival sympathique."],
+["h","Le mercenaire taciturne",[["L'Homme sans nom","Le Bon, la Brute et le Truand","Quasi muet, regard plissé, efficace, motivé par l'argent."],["Le Mandalorien","The Mandalorian","Chasseur de primes, code d'honneur strict, ne retire jamais son casque."]],"Trois mots maximum, mâchonner quelque chose, demander toujours « combien ? »."],
+["h","Le chevalier noble",[["Aragorn","Le Seigneur des anneaux","Roi qui doute, humble, protecteur, discret."],["Ned Stark","Game of Thrones","Droit, austère, honnête jusqu'à la naïveté dans un monde de menteurs."]],"Vouvoiement, honneur rigide, refus des compromis. Paladin ou capitaine de garde."],
+["h","La guerrière",[["Xena","Xena la guerrière","Fougueuse, cri de guerre, rachète un passé sombre."],["Wonder Woman","DC","Idéaliste, découvre le monde des hommes avec étonnement, compassion et force."]],"Franchise totale, défier les plus forts, aucune patience pour la lâcheté."],
+["h","La survivante endurcie",[["Ellen Ripley","Alien","Pragmatique, courageuse, méfiante envers la hiérarchie."],["Sarah Connor","Terminator 2","Paranoïaque, entraînée, obsédée par sa mission."]],"Ton sec, aucune patience pour les discours, toujours un œil sur les issues."],
+["h","L'assassin professionnel",[["Léon","Léon","Solitaire, méthodique, naïf hors du travail, du lait et une plante verte."],["John Wick","John Wick","Calme, poli, légendaire, implacable dès qu'on le provoque."]],"Parler peu et poliment. La violence arrive sans prévenir."],
+["h","La voleuse / l'espionne",[["Black Widow","Marvel","Froide, professionnelle, passé trouble, joue le rôle qu'on attend d'elle."],["Lara Croft","Tomb Raider","Aristocrate aventurière, sûre d'elle, sportive, curieuse."]],"Un pas en retrait, répondre par une question, disparaître au bon moment."],
+["h","L'enquêteur",[["Columbo","Columbo","Faux distrait, imperméable froissé, « juste une dernière question »."],["Sherlock","Sherlock (BBC)","Génial, arrogant, déductions en rafale, inapte socialement."]],"Columbo pour un inspecteur qui piège les PJ, Sherlock pour un érudit qui les humilie."],
+["h","Le génie cynique",[["Dr House","Dr House","Odieux, sarcastique, boite et ment, mais a toujours raison."],["Tyrion Lannister","Game of Thrones","Spirituel, buveur, lucide, sous-estimé par tous."]],"Une vanne par phrase, dire tout haut ce que les autres pensent, ne jamais remercier."],
+["h","Le vieux soldat bourru",[["Sergent Hartman","Full Metal Jacket","Hurle, insulte, humilie, mais forme des soldats."],["Capitaine Haddock","Tintin","Jurons fleuris, colérique, porté sur le whisky, cœur d'or."]],"Voix forte, surnoms méprisants pour les PJ, anecdotes interminables ou bordées de jurons."],
+["p","La reine",[["Daenerys Targaryen","Game of Thrones","Idéaliste, titres à rallonge, se durcit au fil du temps."],["Leia Organa","Star Wars","Autoritaire, directe, sarcastique avec les vantards."]],"Se tenir droite, ne jamais demander mais attendre, laisser un silence avant de répondre."],
+["p","Le roi fatigué",[["Robert Baratheon","Game of Thrones","Ancien guerrier devenu gros buveur, regrette sa jeunesse, déteste gouverner."],["Arthur","Kaamelott","Exaspéré par l'incompétence de son entourage, soupire beaucoup, explose parfois."]],"Soupirs, se frotter les yeux, « mais c'est pas possible… ». Il confie la quête aux PJ faute de mieux."],
+["p","Le vieux mentor",[["Gandalf","Le Seigneur des anneaux","Bienveillant mais sévère, énigmatique, colères soudaines, pipe."],["Obi-Wan Kenobi","Star Wars","Calme, sage, mélancolique, parle par demi-vérités."]],"Répondre à une question par une autre, parler lentement, sous-entendre qu'il en sait plus."],
+["p","La vieille dame acerbe",[["Olenna Tyrell","Game of Thrones","Matriarche à la langue acérée, aucun filtre, plus maligne que tout le monde."]],"Remarques assassines dites avec un sourire. Douairière ou cheffe de famille."],
+["a","Le tenancier ronchon",[["Moe","Les Simpson","Grincheux, déprimé, magouilleur, se plaint de tout."]],"Essuyer un verre sale, râler contre les clients, petites combines sous le comptoir."],
+["a","Le compagnon loyal",[["Samsagace Gamegie","Le Seigneur des anneaux","Simple, courageux, fidèle jusqu'au bout."],["Chewbacca","Star Wars","Grogne, protecteur, colère redoutable, cœur tendre."]],"Accent du terroir, bon sens paysan, « Monsieur Frodon ». Écuyer ou porteur."],
+["a","Le gentil géant",[["Hodor","Game of Thrones","Un seul mot, force immense, douceur totale."],["Shrek","Shrek","Ogre bourru qui veut qu'on le laisse tranquille, cœur tendre caché."]],"Voix grave, phrases courtes, une petite faiblesse touchante."],
+["a","La gamine terrible",[["Arya Stark","Game of Thrones","Petite, têtue, une liste de vengeance, surprend tout le monde."],["Mercredi Addams","La Famille Addams","Pince-sans-rire, macabre, regard fixe."]],"Répliques trop adultes pour son âge, aucune peur des grands. Orpheline qui guide les PJ."],
+["a","L'innocent naïf",[["Forrest Gump","Forrest Gump","Simple, sincère, dit des vérités sans le vouloir."]],"Voix lente, « Maman disait toujours… », tout au premier degré. Témoin qui en sait plus qu'il ne croit."],
+["a","Le savant fou",[["Doc Brown","Retour vers le futur","Hyperactif, distrait, enthousiasme débordant, « nom de Zeus ! »."],["Professeur Farnsworth","Futurama","Très vieux, oublie tout, inventions dangereuses, « bonne nouvelle tout le monde ! »."]],"Parler vite, yeux écarquillés, explications incompréhensibles. Alchimiste ou mage."],
+["c","Les idiots attachants",[["Perceval","Kaamelott","Mélange toutes les expressions, ne comprend rien, sûr de lui quand même."],["Jacquouille la Fripouille","Les Visiteurs","Gueux sale, cupide, rusé à sa façon, rire gras."]],"Expressions de travers, logique absurde. Gardes, paysans, hommes de main."],
+["c","Le crétin arrogant",[["OSS 117","OSS 117","Sûr de lui, ignorant, gaffeur, charme ringard."],["Zapp Brannigan","Futurama","Capitaine vantard, incompétent, se croit irrésistible."]],"Assurance totale, explications fausses données avec aplomb, s'attribuer le mérite des PJ."]
+];
+
+let cur="all";
+const bar=document.getElementById("bar"),list=document.getElementById("list"),q=document.getElementById("q");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+q.insertAdjacentHTML("beforebegin",[["all","Tout"],...Object.entries(G)].map(([k,n])=>'<button class="f" data-g="'+k+'" aria-pressed="'+(k=="all")+'">'+n+'</button>').join(""));
+const render=()=>{
+ const t=norm(q.value.trim());
+ const html=Object.entries(G).filter(([k])=>cur=="all"||cur==k).map(([k,n])=>{
+  const r=D.filter(d=>d[0]==k&&(!t||norm(d[1]+" "+d[2].flat().join(" ")+" "+d[3]).includes(t)));
+  if(!r.length)return"";
+  return '<section style="--g:var(--'+k+')"><h2>'+n+'</h2>'+r.map(d=>'<div class="row"><h3>'+d[1]+'</h3><div class="cast">'+d[2].map(c=>'<p><b>'+c[0]+'</b> <i>('+c[1]+')</i> : '+c[2]+'</p>').join("")+'</div><p class="play"><b>À jouer :</b> '+d[3]+'</p></div>').join("")+'</section>';
+ }).join("");
+ list.innerHTML=html||'<p class="empty">Aucun archétype ne correspond.</p>';
+};
+bar.addEventListener("click",e=>{const b=e.target.closest(".f");if(!b)return;cur=b.dataset.g;bar.querySelectorAll(".f").forEach(x=>x.setAttribute("aria-pressed",x===b));render();});
+q.addEventListener("input",render);
+render();
+}
+</script>
+</body>
+</html>
