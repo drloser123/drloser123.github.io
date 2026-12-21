@@ -1,13 +1,13 @@
-// Lalala hors ligne : la page vient du réseau quand il y en a (toujours à jour),
+// Lalali2 hors ligne : la page vient du réseau quand il y en a (toujours à jour),
 // sinon de la dernière copie gardée. La musique, elle, est lue directement sur le disque.
-const CACHE = 'lalala-v6';
+const CACHE = 'lalali2-v1';
 const FILES = ['./', 'manifest.webmanifest', 'icon.svg', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k.startsWith('lalala-') && k !== CACHE).map(k => caches.delete(k))))
+    .then(keys => Promise.all(keys.filter(k => k.startsWith('lalali2-') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {

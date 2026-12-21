@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lalala</title>
+<title>Lalali2</title>
 <script>if (location.protocol !== 'file:') document.head.appendChild(Object.assign(document.createElement('link'), { rel:'manifest', href:'manifest.webmanifest' }));</script>
-<link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%233a9a60%22/%3E%3Cellipse%20cx%3D%2225%22%20cy%3D%2246%22%20rx%3D%2210%22%20ry%3D%227.5%22%20transform%3D%22rotate%28-22%2025%2046%29%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2230.5%22%20y%3D%2212%22%20width%3D%225%22%20height%3D%2234%22%20rx%3D%221.5%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M33%2012c4%205%2015%207%2014%2021-2-6-7-9-14-9z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<link rel="icon" id="favicon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2215%22%20fill%3D%22%233a9a60%22/%3E%3Cellipse%20cx%3D%2219%22%20cy%3D%2246%22%20rx%3D%228%22%20ry%3D%226%22%20transform%3D%22rotate%28-22%2019%2046%29%22%20fill%3D%22%23fff%22/%3E%3Cellipse%20cx%3D%2244%22%20cy%3D%2241%22%20rx%3D%228%22%20ry%3D%226%22%20transform%3D%22rotate%28-22%2044%2041%29%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2223.5%22%20y%3D%2215%22%20width%3D%224.5%22%20height%3D%2231%22%20rx%3D%221.2%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%2248.5%22%20y%3D%2210%22%20width%3D%224.5%22%20height%3D%2231%22%20rx%3D%221.2%22%20fill%3D%22%23fff%22/%3E%3Cpath%20d%3D%22M23.5%2015%2053%2010v8l-29.5%205z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <script>try{var t=JSON.parse(localStorage.getItem('platine.v1')).theme;if(t)document.documentElement.dataset.theme=t;}catch(e){}</script>
 <style>
 :root{ color-scheme:light dark; }
@@ -130,6 +130,33 @@ ul,ol{list-style:none;margin:0;padding:0}
 #plList .acts{display:none}
 #plList li:hover .acts,#plList li.active .acts,#plList li.playing .acts{display:flex}
 #plList li:hover .count,#plList li.active .count,#plList li.playing .count{display:none}
+/* Groupes : quelles listes sont visibles */
+.grp{position:relative;padding:0 14px 8px}
+#grpBtn{width:100%;display:flex;align-items:center;gap:8px;text-align:left;font-weight:600;padding:6px 10px}
+#grpBtn span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grpBtn i{font-style:normal;color:var(--muted)}
+#grpBtn.on{background:var(--accent-soft);border-color:var(--accent)}
+#grpMenu{position:absolute;left:14px;right:14px;top:36px;z-index:20;max-height:60vh;overflow:auto;padding:5px;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#grpMenu[hidden],#grpEdit[hidden]{display:none}
+#grpMenu button{display:flex;gap:6px;width:100%;text-align:left;border:none;background:none;border-radius:6px;padding:7px 8px}
+#grpMenu button:hover,#grpMenu button:focus-visible{background:var(--hover)}
+#grpMenu button b{flex:1;min-width:0;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grpMenu button.sel b{font-weight:600}
+#grpMenu button::before{content:"";width:14px;flex:none;color:var(--accent)}
+#grpMenu button.sel::before{content:"✓"}
+#grpMenu button.danger:hover{color:var(--danger)}
+#grpMenu hr{border:none;border-top:1px solid var(--line);margin:5px 0}
+#grpEdit{margin-top:8px;padding:10px;border:1px solid var(--accent);border-radius:8px}
+#grpEdit input{border-color:var(--line);font-weight:600}
+#grpEdit p{margin:8px 0;color:var(--muted);font-size:12px;line-height:1.45}
+#grpEdit div{display:flex;flex-wrap:wrap;gap:6px}
+#grpEdit div button{font-size:12px;padding:4px 9px}
+#grpDone{margin-left:auto}
+#plList .eye{border:none;background:none;padding:2px 4px;border-radius:5px;color:var(--accent);display:flex;flex:none}
+#plList .eye:hover{background:var(--panel)}
+#plList .eye svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#plList li.off .pl-name{opacity:.45;text-decoration:line-through}
+#plList li.off .eye{color:var(--muted)}
 /* Recherche dans les listes */
 .pl-search{padding:0 14px 8px}
 #plSearchInfo{font-size:12px;color:var(--muted);padding:6px 2px 0}
@@ -159,8 +186,8 @@ input.title{font-size:20px;font-weight:650;padding:4px 6px;flex:1;min-width:120p
 .plvol .v{min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
 .plvol .v.boost{color:var(--accent)}
 .plvol .eff{color:var(--muted);opacity:.8}
-.colheads{display:grid;grid-template-columns:18px 30px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 50px 170px 30px;gap:8px;padding:4px 8px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);margin:0 8px}
-.item{display:grid;grid-template-columns:18px 30px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 50px 170px 30px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;position:relative}
+.colheads{display:grid;grid-template-columns:18px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 50px 170px 30px;gap:8px;padding:4px 8px;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.08em;border-bottom:1px solid var(--line);margin:0 8px}
+.item{display:grid;grid-template-columns:18px 30px 30px 30px minmax(0,1fr) minmax(80px,180px) 50px 170px 30px;gap:8px;align-items:center;padding:5px 8px;border-radius:8px;position:relative}
 .item:hover{background:var(--hover)}
 .item.current{background:var(--accent-soft)}
 .item.missing{opacity:.5}
@@ -177,9 +204,9 @@ input.title{font-size:20px;font-weight:650;padding:4px 6px;flex:1;min-width:120p
 .item:not(.current):hover .num::after{content:"▶";color:var(--text);font-size:11px}
 .eq{gap:2px;align-items:flex-end;height:12px}
 .eq i{width:3px;background:var(--accent);height:4px;border-radius:1px}
-body.playing .item.current .eq i{animation:eq .9s ease-in-out infinite}
-body.playing .item.current .eq i:nth-child(2){animation-delay:-.3s}
-body.playing .item.current .eq i:nth-child(3){animation-delay:-.6s}
+body .item.current.live .eq i{animation:eq .9s ease-in-out infinite}
+body .item.current.live .eq i:nth-child(2){animation-delay:-.3s}
+body .item.current.live .eq i:nth-child(3){animation-delay:-.6s}
 @keyframes eq{0%,100%{height:3px}50%{height:12px}}
 .namecell{min-width:0}
 .minicell{min-width:0;height:26px}
@@ -212,63 +239,48 @@ button.rowbtn.on.paused{opacity:.55}
 #lib .lname{display:block;padding:1px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #lib .lname.custom{color:var(--accent)}
 
-/* Lecteur */
-footer{border-top:1px solid var(--line);background:var(--panel);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:10px 20px;align-items:center;padding:10px 18px}
-/* Pistes superposées (jouées en même temps que le lecteur principal) */
-#layers{grid-column:1/-1;display:flex;flex-direction:column;gap:5px;max-height:38vh;overflow:auto}
-#layers:empty{display:none}
-.layer{display:grid;grid-template-columns:minmax(110px,230px) auto auto minmax(0,1fr) 86px 110px auto auto;gap:10px;align-items:center;padding:4px 8px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--bg)}
-.layer .lt{min-width:0}
-.layer .lt b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.layer .lt small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.layer .lbtn{border:none;width:28px;height:28px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
-.layer .lbtn:hover{color:var(--text)}
-.layer .lbtn svg{width:15px;height:15px;fill:currentColor}
-.layer .lbtn svg.st{fill:none}
-.layer .lbtn.pp{background:var(--text);color:var(--bg)}
-.layer .lbtn.pp:hover{background:var(--text);color:var(--bg);filter:brightness(1.15)}
-.layer .lbtn.on{color:var(--accent)}
-.layer .lw{height:26px;cursor:pointer;min-width:0}
-.layer .lw canvas{width:100%;height:100%;display:block}
-.layer .ltime{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
-.layer input[type=range]{width:100%}
-.layer .fade{margin:0;padding:3px 10px;font-size:11px}
-.now{min-width:0}
-.now .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.now .s{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.center{display:flex;flex-direction:column;gap:6px;align-items:center}
-.ctls{display:flex;align-items:center;gap:6px}
-.ctl{border:none;border-radius:50%;width:34px;height:34px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
-.ctl:hover{color:var(--text)}
-.ctl svg{width:18px;height:18px;fill:currentColor}
-.ctl svg.st{fill:none}
-.ctl.big{width:42px;height:42px;background:var(--text);color:var(--bg)}
-.ctl.big:hover{background:var(--text);color:var(--bg);filter:brightness(1.15)}
-.ctl.on{color:var(--accent)}
-.ctl:disabled{opacity:.35;cursor:default}
-.ctl:disabled:hover{color:var(--muted);background:none}
-.fade{margin-left:10px;display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted);position:relative;overflow:hidden}
+/* Lecteurs (en bas) */
+footer{border-top:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:8px;padding:8px 16px 10px}
+#players{display:flex;flex-direction:column;gap:5px;max-height:50vh;overflow:auto}
+#players:empty{display:none}
+.player{display:grid;grid-template-columns:minmax(120px,240px) auto minmax(0,1fr) 86px 110px auto auto;gap:10px;align-items:center;padding:4px 8px 4px 12px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:8px;background:var(--bg)}
+.player.plist{border-left-style:double;border-left-width:5px}
+.player .lt{min-width:0}
+.player .lt b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .lt small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pctl{display:flex;align-items:center;gap:2px}
+.lbtn{border:none;width:28px;height:28px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);position:relative}
+.lbtn:hover{color:var(--text)}
+.lbtn svg{width:15px;height:15px;fill:currentColor}
+.lbtn svg.st{fill:none}
+.lbtn.pp{background:var(--text);color:var(--bg);margin:0 2px}
+.lbtn.pp:hover{background:var(--text);color:var(--bg);filter:brightness(1.15)}
+.lbtn.on{color:var(--accent)}
+.lbtn .badge{position:absolute;top:1px;right:0;font-size:8px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:6px;min-width:11px;height:11px;line-height:11px;text-align:center}
+.player .lw{height:26px;cursor:pointer;min-width:0}
+.player .lw canvas{width:100%;height:100%;display:block}
+.player .ltime{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.player input[type=range]{width:100%}
+.player .fade{margin:0;padding:3px 10px;font-size:11px}
+.gbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#gInfo{flex:1;min-width:160px;color:var(--muted);font-size:12px}
+.gbtn{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted)}
+.gbtn svg{width:13px;height:13px;fill:currentColor}
+.gbtn:hover{color:var(--text)}
+.gbtn:disabled{opacity:.4;cursor:default;background:none}
+.fade{display:flex;align-items:center;gap:6px;font-size:12px;padding:5px 11px;border-radius:999px;color:var(--muted);position:relative;overflow:hidden}
 .fade svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 .fade:hover{color:var(--text)}
 .fade:disabled{opacity:.4;cursor:default;background:none}
 .fade.on{color:var(--on-accent);border-color:var(--accent);background:var(--accent)}
-.fade.on::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25);transform-origin:left;animation:fadebar var(--fade-d,3s) linear forwards}
+.fade.on::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,.25);transform-origin:left;animation:fadebar 3s linear forwards}
 .fade span{position:relative}
 @keyframes fadebar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
-.ctl .badge{position:absolute;top:4px;right:3px;font-size:9px;font-weight:700;background:var(--accent);color:var(--on-accent);border-radius:7px;min-width:13px;height:13px;line-height:13px;text-align:center}
-.seek{display:flex;align-items:center;gap:10px;width:100%;max-width:640px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
-.wave{flex:1;position:relative;height:38px;cursor:pointer}
-.wave canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.wave input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
-.wave .hov{position:absolute;top:0;bottom:0;width:1px;background:var(--text);opacity:0;pointer-events:none}
-.wave:hover .hov{opacity:.5}
-.right{display:flex;align-items:center;justify-content:flex-end;gap:10px}
-.mode-lbl{font-size:12px;color:var(--muted);min-width:96px;text-align:right}
 .master{display:flex;align-items:center;gap:6px;color:var(--muted)}
 .master svg{width:18px;height:18px;fill:currentColor}
 .master input{width:110px}
 
-#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(10px);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;max-width:80vw;font-size:13px}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(10px);background:var(--text);color:var(--bg);padding:8px 14px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;max-width:80vw;font-size:13px}
 #toast.show{opacity:1;transform:translateX(-50%)}
 
 @media (max-width:980px){
@@ -279,16 +291,14 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:grid;gri
   main>aside{grid-column:1;grid-row:1/3}
   main>section{grid-column:2;border-right:none}
   main>section.libpane{border-top:1px solid var(--line)}
-  footer{grid-template-columns:1fr;gap:8px}
-  .layer{grid-template-columns:minmax(70px,1fr) auto auto minmax(60px,1fr) 80px auto auto}
-  .layer .ltime{display:none}
-  .right{justify-content:center}
+  .player{grid-template-columns:minmax(70px,1fr) auto minmax(60px,1fr) 80px auto auto}
+  .player .ltime{display:none}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand">Lala<span>la</span></div>
+  <div class="brand">Lala<span>li2</span></div>
   <div id="libInfo">Aucun dossier de musique chargé</div>
   <button id="saveInfo" class="saveinfo"></button>
   <div class="themes" role="group" aria-label="Thème">
@@ -312,8 +322,17 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:grid;gri
   <aside>
     <div class="splitter" id="splitSide" title="Glisser pour redimensionner (double-clic : taille par défaut)"></div>
     <div class="pane-head"><h2>Listes de lecture</h2><button class="icon" id="newPl" title="Nouvelle liste">＋</button></div>
+    <div class="grp">
+      <button id="grpBtn" aria-haspopup="true" aria-expanded="false" title="Groupe affiché : choisir quelles listes sont visibles"><span id="grpName">Tout</span><i>▾</i></button>
+      <div id="grpMenu" hidden></div>
+      <div id="grpEdit" hidden>
+        <input class="name" id="grpTitle" spellcheck="false" aria-label="Nom du groupe" placeholder="Nom du groupe">
+        <p>Clique sur l’œil d’une liste pour l’afficher ou la masquer dans ce groupe.</p>
+        <div><button id="grpAll">Tout afficher</button><button id="grpNone">Tout masquer</button><button id="grpDone" class="primary">Terminé</button></div>
+      </div>
+    </div>
     <div class="pl-search"><input type="search" id="plSearch" placeholder="Chercher un morceau ou une liste…" title="Chercher un morceau ou une liste : seules les listes trouvées restent affichées (⌘F ou Ctrl+F) · Entrée : ouvrir la première · Échap : effacer" autocomplete="off" spellcheck="false"><div id="plSearchInfo" hidden></div></div>
-    <div class="scroll" id="plTreeZone"><ul id="plList"></ul><div id="plListEmpty" class="empty">Aucune liste.<br><a href="#" id="newPl2">Créer une liste</a></div></div>
+    <div class="scroll" id="plTreeZone"><ul id="plList"></ul><div id="grpEmpty" class="empty" hidden>Aucune liste visible dans ce groupe.<br><a href="#" id="grpEdit2">Choisir les listes</a></div><div id="plListEmpty" class="empty">Aucune liste.<br><a href="#" id="newPl2">Créer une liste</a></div></div>
   </aside>
 
   <section>
@@ -327,7 +346,7 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:grid;gri
         <button class="icon danger" id="plDelete" title="Supprimer la liste">Supprimer</button>
       </div>
       <div class="pl-meta"><span id="plMetaTxt"></span><label class="plvol" title="Volume de toute la liste : monte ou baisse tous ses morceaux (et ses sous-listes) en gardant leurs réglages. Double-clic : 100 %"><span id="plVolIcon"></span>Volume de la liste <input type="range" id="plVol" min="0" max="200" step="1"><span class="v" id="plVolLbl">100 %</span><span class="eff" id="plVolEff"></span></label></div>
-      <div class="colheads"><span></span><span>#</span><span></span><span></span><span></span><span>Titre</span><span>Aperçu</span><span class="dur-h">Durée</span><span>Volume</span><span></span></div>
+      <div class="colheads"><span></span><span>#</span><span></span><span></span><span>Titre</span><span>Aperçu</span><span class="dur-h">Durée</span><span>Volume</span><span></span></div>
       <div class="scroll"><ol id="items"></ol><div id="subs"></div></div>
     </div>
   </section>
@@ -345,22 +364,12 @@ footer{border-top:1px solid var(--line);background:var(--panel);display:grid;gri
 </main>
 
 <footer>
-  <div id="layers"></div>
-  <div class="now"><div class="t" id="nowT">—</div><div class="s" id="nowS">Rien en lecture</div></div>
-  <div class="center">
-    <div class="ctls">
-      <button class="ctl" id="shuffleBtn" title="Lecture aléatoire"></button>
-      <button class="ctl" id="prevBtn" title="Précédent"></button>
-      <button class="ctl big" id="playBtn" title="Lecture / pause (espace)"></button>
-      <button class="ctl" id="stopBtn" title="Stop : arrête et revient au début du morceau"></button>
-      <button class="ctl" id="nextBtn" title="Suivant"></button>
-      <button class="ctl" id="repeatBtn" title="Boucle"></button>
-      <button class="fade" id="fadeBtn" title="Baisse le son progressivement puis met en pause (touche F)"><svg viewBox="0 0 24 24"><path d="M3 6c6 0 10 4 18 12"/><path d="M3 18h18" opacity=".35"/></svg><span>Fade out</span></button>
-    </div>
-    <div class="seek"><span id="tCur">0:00</span><div class="wave" id="wave"><canvas id="waveCv"></canvas><span class="hov" id="waveHov"></span><input type="range" id="seek" min="0" max="1000" value="0" title="Clique pour te déplacer dans le morceau"></div><span id="tDur">0:00</span></div>
-  </div>
-  <div class="right">
-    <span class="mode-lbl" id="modeLbl"></span>
+  <div id="players"></div>
+  <div class="gbar">
+    <span id="gInfo"></span>
+    <button class="gbtn" id="pauseAllBtn" title="Tout mettre en pause / tout reprendre (espace)"></button>
+    <button class="fade" id="fadeAllBtn" title="Baisse le son de tout ce qui joue puis retire ces pistes (touche F)"><svg viewBox="0 0 24 24"><path d="M3 6c6 0 10 4 18 12"/><path d="M3 18h18" opacity=".35"/></svg><span>Fade out tout</span></button>
+    <button class="gbtn" id="stopAllBtn" title="Arrêter et retirer tous les lecteurs">■ <span>Tout arrêter</span></button>
     <div class="master" title="Volume général"><span id="volIcon"></span><input type="range" id="master" min="0" max="100"></div>
   </div>
 </footer>
@@ -372,6 +381,7 @@ const $ = s => document.querySelector(s);
 const AUDIO_RE = /\.(mp3|m4a|m4b|aac|wav|flac|ogg|oga|opus|aiff?|caf|webm)$/i;
 const LS_KEY = 'platine.v1';   // clé interne conservée pour garder les listes existantes
 const LIB_LIMIT = 600;
+const GRP_KEY = 'lalali2.groupes', GRP_ACTIVE = 'lalali2.groupe-actif';
 
 const IC = {
   play:'<svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>',
@@ -383,7 +393,8 @@ const IC = {
   shuffle:'<svg class="st" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
   repeat:'<svg class="st" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>',
   vol:'<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 5V4L8 9zm12.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4z"/></svg>',
-  layers:'<svg class="st" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 8l10 5 10-5z"/><path d="m2 13 10 5 10-5"/><path d="m2 18 10 5 10-5" opacity=".5"/></svg>',
+  eye:'<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff:'<svg viewBox="0 0 24 24"><path d="M10 5.2A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3 3.8M6.5 6.7A17 17 0 0 0 2 12s3.6 7 10 7a10 10 0 0 0 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/></svg>',
   fade:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6c6 0 10 4 18 12"/><path d="M3 18h18" opacity=".35"/></svg>'
 };
 
@@ -452,7 +463,50 @@ function sanitizeTree(){
   for (const p of S.playlists) if (p.parentId && !plById(p.parentId)) p.parentId = null;
   for (const p of S.playlists){ const seen = new Set([p.id]); let a = plById(p.parentId); while (a){ if (seen.has(a.id)){ p.parentId = null; break; } seen.add(a.id); a = plById(a.parentId); } }
 }
+/* ---------- Groupes : filtrent les listes affichées à gauche ----------
+   Un groupe retient les listes qu'il MASQUE ; masquer une liste masque aussi ses sous-listes.
+   « Tout » n'est pas un groupe enregistré : c'est l'absence de groupe (groupId = null).
+   Les groupes ont leur propre sauvegarde (GRP_KEY ici, GRP_FILE dans le dossier de musique) :
+   Lalali, qui partage les mêmes listes mais ignore les groupes, ne peut donc pas les effacer. */
+function cleanGroups(j){
+  return { savedAt: +(j && j.savedAt) || 0, groups: (j && Array.isArray(j.groups) ? j.groups : []).map(g => ({
+    id: String(g.id || uid()), name: String(g.name || 'Sans nom'), hidden: [...new Set((Array.isArray(g.hidden) ? g.hidden : []).map(String))] })) };
+}
+let G = cleanGroups(null), groupId = null, grpEditing = false;
+try { G = cleanGroups(JSON.parse(localStorage.getItem(GRP_KEY))); groupId = localStorage.getItem(GRP_ACTIVE) || null; } catch(e){}
+const curGroup = () => G.groups.find(g => g.id === groupId) || null;
+function isHidden(pl, g = curGroup()){ if (g) for (; pl; pl = plById(pl.parentId)) if (g.hidden.includes(pl.id)) return true; return false; }
+function setGroup(id){
+  groupId = id; grpEditing = false;
+  try { id ? localStorage.setItem(GRP_ACTIVE, id) : localStorage.removeItem(GRP_ACTIVE); } catch(e){}
+  renderAll();
+}
+function storeGroups(){ try { localStorage.setItem(GRP_KEY, JSON.stringify(G)); } catch(e){ toast("Impossible d'enregistrer les groupes dans ce navigateur"); } }
+function saveGroups(){ G.savedAt = Date.now(); storeGroups(); scheduleGroupSave(); }
+function adoptGroups(j){ G = cleanGroups(j); storeGroups(); if (!curGroup()) return setGroup(null); renderAll(); }
+function toggleHidden(pl){
+  const g = curGroup(); if (!g) return;
+  if (!isHidden(pl, g)) g.hidden.push(pl.id);
+  else {
+    // Afficher une sous-liste d'une liste masquée : on rouvre le chemin jusqu'à elle, ses voisines restent masquées
+    const show = x => {
+      const par = plById(x.parentId);
+      if (par && isHidden(par, g)){ show(par); for (const c of childrenOf(par.id)) if (!g.hidden.includes(c.id)) g.hidden.push(c.id); }
+      g.hidden = g.hidden.filter(id => id !== x.id);
+    };
+    show(pl);
+  }
+  saveGroups(); renderPlaylists();
+}
+/* La liste ouverte n'est pas visible dans le groupe : on ouvre la première qui l'est */
+function fixCurrent(){
+  const pl = curPl();
+  if (grpEditing || (pl && !isHidden(pl))) return;
+  const first = childrenOf(null).find(p => !isHidden(p)), id = first ? first.id : null;
+  if (S.current !== id){ S.current = id; save(); }
+}
 function openList(id){
+  if (!grpEditing && isHidden(plById(id))) setGroup(null);      // liste masquée ici : on repasse sur « Tout »
   S.current = id;
   let a = plById(plById(id).parentId); while (a){ a.collapsed = false; a = plById(a.parentId); }
   save(); renderAll();
@@ -551,6 +605,25 @@ async function writeSaveFile(){
     setSaveState('ok');
   } catch(e){ setSaveState('err', e.message); }
 }
+/* Groupes : même principe, dans leur propre fichier ; le plus récent l'emporte */
+const GRP_FILE = 'lalali2-groupes.json';
+let grpSaveT = null, grpUnreadable = false;
+function scheduleGroupSave(){ if (!saveDir) return; clearTimeout(grpSaveT); grpSaveT = setTimeout(writeGroupFile, 1200); }
+async function writeGroupFile(){
+  clearTimeout(grpSaveT); grpSaveT = null;
+  if (!saveDir || grpUnreadable) return;
+  try { await writeFile(saveDir, GRP_FILE, JSON.stringify({ app:'lalali2', version:1, ...G }, null, 2)); }
+  catch(e){ toast('Sauvegarde des groupes impossible : ' + e.message); }
+}
+async function syncGroups(h){
+  if (!h || grpSaveT) return;                       // une écriture est en attente : elle a priorité
+  let j = null;
+  try { j = JSON.parse(await (await (await h.getFileHandle(GRP_FILE)).getFile()).text()); grpUnreadable = false; }
+  catch(e){ if (e.name !== 'NotFoundError'){ grpUnreadable = true; return; } grpUnreadable = false; }   // illisible : ne pas l'écraser
+  const at = +(j && j.savedAt) || 0;
+  if (at > G.savedAt) adoptGroups(j);
+  else if (G.savedAt > at) await writeGroupFile();
+}
 /* Au chargement du dossier : si le fichier est plus récent (autre ordinateur via Drive), on le reprend ;
    sinon on y écrit les listes de ce navigateur. */
 async function syncWithFile(h, canWrite){
@@ -608,6 +681,7 @@ async function enableWrite(){
     if (p !== 'granted') return setSaveState('ro');
     if (!lib.size) return loadFromHandle(savedDir, true);
     await syncWithFile(savedDir, true);
+    await syncGroups(savedDir);
   } catch(e){ setSaveState('err', e.message); }
 }
 /* Quand on quitte l'onglet : écrit tout de suite ce qui était en attente */
@@ -615,11 +689,16 @@ function flushSaves(){
   let needFile = !!fileSaveT;
   if (saveT){ clearTimeout(saveT); if (commitState()) needFile = true; }
   if (needFile && saveDir) writeSaveFile();
+  if (grpSaveT) writeGroupFile();
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden) flushSaves(); });
 /* Une autre fenêtre (Lalala, Lalali ou un 2e onglet) vient de modifier les listes : on reprend les siennes.
    Sinon, notre prochaine sauvegarde écraserait ses changements. */
 window.addEventListener('storage', e => {
+  if (e.key === GRP_KEY && e.newValue){
+    try { const j = JSON.parse(e.newValue); if (j.savedAt > G.savedAt){ clearTimeout(grpSaveT); grpSaveT = null; G = cleanGroups(j); if (!curGroup()) setGroup(null); else renderAll(); } } catch(err){}
+    return;
+  }
   if (e.key !== LS_KEY || !e.newValue) return;
   let j; try { j = JSON.parse(e.newValue); } catch(err){ return; }
   if (!j || !Array.isArray(j.playlists) || (j.savedAt || 0) <= (S.savedAt || 0)) return;
@@ -699,7 +778,7 @@ async function rescanLib(quiet = true){
 // En revenant sur l'onglet (après avoir ajouté de la musique dans le Finder), relecture automatique
 function autoRescan(){
   if (document.hidden) return;
-  resyncFromFile();
+  resyncFromFile(); syncGroups(saveDir);
   if (Date.now() - lastScan > 15000) rescanLib(true);
 }
 let resyncing = false;
@@ -726,15 +805,15 @@ document.addEventListener('visibilitychange', autoRescan);
    pour un autre dossier, elle demande confirmation. */
 const HOSTED = location.protocol !== 'file:';
 const PAGE_PATH = decodeURIComponent(location.pathname).split('/');
-const HTML_NAME = (!HOSTED && PAGE_PATH[PAGE_PATH.length - 1]) || 'lalala.html';
+const HTML_NAME = (!HOSTED && PAGE_PATH[PAGE_PATH.length - 1]) || 'lalali2.html';
 const HTML_DIR  = HOSTED ? '' : PAGE_PATH[PAGE_PATH.length - 2] || '';
-const FOLDER_MARKS = HOSTED ? [SAVE_FILE, 'lalala.html', 'lalali.html'] : [HTML_NAME];
+const FOLDER_MARKS = HOSTED ? [SAVE_FILE, 'lalala.html', 'lalali.html', 'lalali2.html'] : [HTML_NAME];
 async function isHtmlFolder(h){
   for (const n of FOLDER_MARKS){ try { await h.getFileHandle(n); return true; } catch(e){} }
   return false;
 }
 function refuseFolder(h){
-  toast('« ' + h.name + ' » ne contient pas ' + HTML_NAME + '. Choisis le dossier où se trouve ' + HTML_NAME + (HTML_DIR ? ' (« ' + HTML_DIR + ' »)' : '') + ' : c’est là que Lalala range ses sauvegardes.');
+  toast('« ' + h.name + ' » ne contient pas ' + HTML_NAME + '. Choisis le dossier où se trouve ' + HTML_NAME + (HTML_DIR ? ' (« ' + HTML_DIR + ' »)' : '') + ' : c’est là que Lalali range ses sauvegardes.');
 }
 async function loadFromHandle(h, canWrite = false){
   if (!HOSTED && !(await isHtmlFolder(h))){
@@ -759,6 +838,7 @@ async function loadFromHandle(h, canWrite = false){
   lastScan = Date.now();
   afterScan();
   await syncWithFile(h, canWrite);
+  await syncGroups(h);
   return lib.size > 0;
 }
 /* Rend la bibliothèque disponible : redemande l'accès au dossier mémorisé si Chrome l'a oublié.
@@ -810,7 +890,7 @@ $('#pickBtn').onclick = async () => {
           return toast('Bibliothèque : morceaux de « ' + rel.join(' / ') + ' »');
         }
         if (!HOSTED) return refuseFolder(h);      // dossier en dehors : on garde le dossier actuel
-        if (!confirm('« ' + h.name + ' » ne contient pas encore de sauvegarde ' + 'Lalala' + ' (' + SAVE_FILE + ').\n\nEn faire ton dossier de musique ? Les listes y seront enregistrées.')) return;
+        if (!confirm('« ' + h.name + ' » ne contient pas encore de sauvegarde ' + 'Lalali' + ' (' + SAVE_FILE + ').\n\nEn faire ton dossier de musique ? Les listes y seront enregistrées.')) return;
       }
       savedDir = h;
       try { await idbSet('dir', h); } catch(e){}
@@ -836,29 +916,25 @@ $('#dirInput').onchange = e => {
 };
 
 /* ---------- Rendu : listes ---------- */
-/* Boutons « lecture normale / aléatoire / boucle » */
+/* Boutons « lecture normale / aléatoire / boucle » : ajoutent un lecteur de liste en bas */
 function playMode(plId, mode){
   if (S.current !== plId) openList(plId);      // affiche aussi ses morceaux au centre
-  S.shuffle = mode === 'shuffle';
-  S.repeat = mode === 'loop' ? 'all' : 'off';
-  save(); updateModes();
-  playFromPlaylist(plId, null);
+  playList(plId, mode);
 }
+const listPlayerOf = plId => players.find(P => P.kind === 'list' && P.plId === plId);
 function modeButtons(plId){
   const mk = (mode, icon, title) => { const b = el('button', { class:'pm', title }); b.innerHTML = icon; b.onclick = e => { e.stopPropagation(); playMode(plId, mode); }; return b; };
   const acts = el('span', { class:'acts' });
+  const P = listPlayerOf(plId);
   let first;
-  if (Q && !Q.lib && !Q.ended && Q.plId === plId){
-    // liste en cours : le bouton play devient pause / reprendre
-    const playing = !audio.paused;
+  if (P){
+    // liste en cours de lecture : le bouton play devient pause / reprendre
+    const playing = !P.audio.paused;
     first = el('button', { class:'pm pause', title: playing ? 'Pause' : 'Reprendre' });
     first.innerHTML = playing ? IC.pause : IC.play;
-    first.onclick = e => { e.stopPropagation(); if (S.current !== plId) openList(plId); togglePlay(); };
+    first.onclick = e => { e.stopPropagation(); if (S.current !== plId) openList(plId); togglePlayer(P); };
   } else first = mk('normal', IC.play, 'Lecture normale');
-  acts.append(
-    first,
-    mk('shuffle', IC.shuffle, 'Lecture aléatoire'),
-    mk('loop', IC.repeat, 'Lecture en boucle'));
+  acts.append(first, mk('shuffle', IC.shuffle, 'Lecture aléatoire'), mk('loop', IC.repeat, 'Lecture en boucle'));
   return acts;
 }
 /* ---------- Recherche : n'affiche que les listes trouvées, par leur nom ou celui d'un morceau (et leurs listes parentes) ---------- */
@@ -871,6 +947,7 @@ function searchHits(){
   const hits = new Map(), related = new Set(), inside = new Set();
   if (!plQuery) return { hits, related, inside };
   for (const pl of S.playlists){
+    if (!grpEditing && isHidden(pl)) continue;       // la recherche ne porte que sur le groupe affiché
     const n = pl.items.filter(itemMatches).length, byName = fold(pl.name).includes(plQuery);
     if (!n && !byName) continue;
     hits.set(pl.id, { n, byName });
@@ -883,7 +960,7 @@ function showSearchInfo(hits){
   const info = $('#plSearchInfo'); info.hidden = !plQuery;
   if (!plQuery) return;
   let t = 0; hits.forEach(h => t += h.n);
-  info.textContent = !hits.size ? 'Aucun résultat'
+  info.textContent = !hits.size ? 'Aucun résultat' + (curGroup() && !grpEditing ? ' dans le groupe « ' + curGroup().name + ' »' : '')
     : hits.size + ' liste' + (hits.size > 1 ? 's' : '') + (t ? ' · ' + t + ' morceau' + (t > 1 ? 'x' : '') : '');
 }
 function markHits(){                                // morceaux trouvés dans la liste ouverte
@@ -895,25 +972,33 @@ function markHits(){                                // morceaux trouvés dans la
 function renderPlaylists(){
   const ul = $('#plList'); ul.innerHTML = '';
   $('#plListEmpty').hidden = S.playlists.length > 0;
+  $('#grpEmpty').hidden = !S.playlists.length || grpEditing || !curGroup() || S.playlists.some(p => !isHidden(p));
   const { hits, related, inside } = searchHits();
   showSearchInfo(hits);
   // trail : pour chaque niveau au-dessus, la branche continue-t-elle plus bas ? (trait vertical │)
-  const shown = pl => !plQuery || hits.has(pl.id) || related.has(pl.id) || inside.has(pl.id);   // en recherche : seulement les listes utiles
+  const shown = pl => (grpEditing || !isHidden(pl)) && (!plQuery || hits.has(pl.id) || related.has(pl.id) || inside.has(pl.id));   // en recherche : seulement les listes utiles
   const rec = (parentId, depth, trail) => {
     const sibs = childrenOf(parentId).filter(shown);
     sibs.forEach((pl, i) => {
       const kids = childrenOf(pl.id).filter(shown), last = i === sibs.length - 1, h = hits.get(pl.id);
       const open = kids.length > 0 && (plQuery   // en recherche : déplié jusqu'aux listes trouvées, et une liste trouvée par son nom montre ses sous-listes
         ? related.has(pl.id) || (h && h.byName) || (inside.has(pl.id) && !pl.collapsed) : !pl.collapsed);
-      const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (Q && Q.plId === pl.id && !Q.ended ? ' playing' : '') + (kids.length ? '' : ' leaf')
-        + (h ? ' hit' : ''), draggable:'true', title: pathName(pl) });
+      const li = el('li', { class: (pl.id === S.current ? 'active' : '') + (listPlayerOf(pl.id) ? ' playing' : '') + (kids.length ? '' : ' leaf')
+        + (h ? ' hit' : '') + (grpEditing && isHidden(pl) ? ' off' : ''), draggable:'true', title: pathName(pl) });
       li.style.paddingLeft = '6px';
       if (depth) li.append(el('span', { class:'gd' }, ...trail.map(c => el('i', { class: c ? 'v' : '' })), el('i', { class: last ? 'e' : 't' })));
       const tw = el('span', { class: 'tw' + (open ? ' open' : '') }, kids.length ? (open ? '▾' : '▸') : '');
       tw.onclick = e => { if (!kids.length) return; e.stopPropagation(); pl.collapsed = !pl.collapsed; save(); renderPlaylists(); };
-      const sub = el('button', { class:'icon sub', title:'Ajouter une sous-liste' }, '＋');
-      sub.onclick = e => { e.stopPropagation(); newPlaylist(pl.id); };
-      li.append(tw, el('span', { class:'pl-name' }, pl.name), modeButtons(pl.id), el('span', { class: 'count' + (h && h.n ? ' found' : ''), title: h && h.n ? h.n + ' trouvé' + (h.n > 1 ? 's' : '') : '' }, String(h && h.n ? h.n : totalCount(pl))), sub);
+      if (grpEditing){
+        const off = isHidden(pl), eye = el('button', { class:'eye', title: off ? 'Masquée dans ce groupe : cliquer pour l’afficher' : 'Visible dans ce groupe : cliquer pour la masquer', 'aria-label': (off ? 'Afficher ' : 'Masquer ') + pl.name });
+        eye.innerHTML = off ? IC.eyeOff : IC.eye;
+        eye.onclick = e => { e.stopPropagation(); toggleHidden(pl); };
+        li.append(tw, el('span', { class:'pl-name' }, pl.name), eye);
+      } else {
+        const sub = el('button', { class:'icon sub', title:'Ajouter une sous-liste' }, '＋');
+        sub.onclick = e => { e.stopPropagation(); newPlaylist(pl.id); };
+        li.append(tw, el('span', { class:'pl-name' }, pl.name), modeButtons(pl.id), el('span', { class: 'count' + (h && h.n ? ' found' : ''), title: h && h.n ? h.n + ' trouvé' + (h.n > 1 ? 's' : '') : '' }, String(h && h.n ? h.n : totalCount(pl))), sub);
+      }
       li.onclick = () => {
         openList(pl.id);
         const f = plQuery && document.querySelector('#items .item.hit');
@@ -942,6 +1027,7 @@ $('#plTreeZone').ondrop = e => { e.preventDefault(); if (dragData && dragData.ty
 function renderPlaylist(){
   const pl = curPl();
   $('#plEmpty').hidden = !!pl;
+  $('#plEmpty').textContent = curGroup() ? 'Aucune liste ouverte dans ce groupe.' : 'Sélectionne ou crée une liste de lecture à gauche.';
   $('#plBody').hidden = !pl;
   if (!pl) return;
   if (document.activeElement !== $('#plTitle')) $('#plTitle').value = pl.name;
@@ -977,8 +1063,8 @@ function renderPlaylist(){
 
   const wrap = $('#subs'); wrap.innerHTML = '';
   if (subs.length){
-    const direct = childrenOf(pl.id);
-    const note = el('div', { class:'subnote' }, '« ' + pl.name + ' » contient ' + direct.length + ' sous-liste' + (direct.length > 1 ? 's' : '') + ' : ');
+    const kids = childrenOf(pl.id), direct = kids.filter(c => grpEditing || !isHidden(c)), masked = kids.length - direct.length;
+    const note = el('div', { class:'subnote' }, '« ' + pl.name + ' » contient ' + kids.length + ' sous-liste' + (kids.length > 1 ? 's' : '') + (masked ? ' (dont ' + masked + ' masquée' + (masked > 1 ? 's' : '') + ' dans ce groupe)' : '') + (direct.length ? ' : ' : ''));
     direct.forEach((c, k) => { const a = el('a', { href:'#' }, c.name); a.onclick = e => { e.preventDefault(); openList(c.id); }; note.append(k ? ', ' : '', a); });
     note.append('. Ouvre-en une à gauche, ou lance tout avec les boutons de lecture à côté du nom.');
     wrap.append(note);
@@ -987,7 +1073,7 @@ function renderPlaylist(){
 }
 
 /* Tout redessiner après une modification des listes */
-function renderAll(){ syncQueue(); renderPlaylists(); renderPlaylist(); updateNow(); }
+function renderAll(){ fixCurrent(); renderGroups(); syncQueues(); renderPlaylists(); renderPlaylist(); refreshPlayers(); }
 
 function renderItems(pl, ol, rootId){
   pl.items.forEach((it, i) => {
@@ -997,14 +1083,14 @@ function renderItems(pl, ol, rootId){
     const grip = el('span', { class:'grip', draggable:'true', title:'Glisser pour réordonner ou changer de liste' }, '⋮⋮');
     grip.ondragstart = e => { dragData = { type:'item', id: it.id }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', it.id); try { e.dataTransfer.setDragImage(li, 20, 15); } catch(_){} };
 
-    const num = el('button', { class:'num', title:'Lire à partir de ce morceau' }, el('span', { class:'idx' }, String(i+1)), el('span', { class:'eq' }, el('i'), el('i'), el('i')));
-    num.onclick = () => { if (Q && !Q.ended && Q.itemId === it.id) togglePlay(); else playFromPlaylist(rootId, it.id); };
+    const num = el('button', { class:'num', 'data-id': it.id }, el('span', { class:'idx' }, String(i+1)), el('span', { class:'eq' }, el('i'), el('i'), el('i')));
+    num.onclick = () => { const P = playerOfItem(it.id); if (P) togglePlayer(P); else playList(rootId, 'normal', it.id, true); };
 
     const name = el('input', { class:'name', spellcheck:'false', title: it.path + (isMissing ? ' — introuvable' : '') + '\nClique pour renommer (le fichier n’est pas modifié)' });
     name.value = displayName(it.path);
     name.onchange = () => rename(it.path, name.value);
     name.onkeydown = e => { if (e.key === 'Enter') name.blur(); if (e.key === 'Escape'){ name.value = displayName(it.path); name.blur(); } };
-    name.ondblclick = () => { if (!(Q && Q.itemId === it.id)) playFromPlaylist(rootId, it.id); };
+    name.ondblclick = () => { if (!playerOfItem(it.id)) playTrack(it.path, it.id); };
     const file = el('span', { class:'file', title: it.path }, it.path + (isMissing ? ' — introuvable' : ''));
     const nameCell = el('div', { class:'namecell' }, name, file);
 
@@ -1012,7 +1098,7 @@ function renderItems(pl, ol, rootId){
     const vol = el('input', { type:'range', min:'0', max:'200', step:'1', title:'Volume de ce morceau dans cette liste (double-clic : 100 %)' });
     vol.value = String(pct);
     const lbl = el('span', { class:'vollbl' + (pct > 100 ? ' boost' : '') }, pct + ' %');
-    const setVol = v => { it.vol = v / 100; lbl.textContent = v + ' %'; lbl.classList.toggle('boost', v > 100); if (Q && Q.itemId === it.id) applyGain(); save(); };
+    const setVol = v => { it.vol = v / 100; lbl.textContent = v + ' %'; lbl.classList.toggle('boost', v > 100); players.forEach(P => { if (P.itemId === it.id) applyGain(P); }); save(); };
     vol.oninput = () => setVol(+vol.value);
     vol.ondblclick = () => { vol.value = '100'; setVol(100); };
     const volCell = el('div', { class:'volcell' }, vol, lbl);
@@ -1040,75 +1126,68 @@ function renderItems(pl, ol, rootId){
     mini.onclick = e => {
       if (isMissing) return;
       const r = mini.getBoundingClientRect(), frac = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
-      if (Q && !Q.ended && Q.itemId === it.id && audio.duration){ audio.currentTime = frac * audio.duration; if (audio.paused) togglePlay(); }
-      else { pendingSeek = frac; playFromPlaylist(rootId, it.id); }
+      const P = playerOfItem(it.id);
+      if (P && P.audio.duration){ P.audio.currentTime = frac * P.audio.duration; if (P.audio.paused) togglePlayer(P); }
+      else playTrack(it.path, it.id, { seek: frac });
     };
     const waveCell = el('div', { class:'minicell' }, mini);
 
-    // Bouton « jouer seul » : joue ce morceau une fois, sans enchaîner sur la suite de la liste
+    // Bouton « jouer seul » : ce morceau une fois, sans enchaîner la suite de la liste
     const oneB = el('button', { class:'icon rowbtn one1', 'data-id': it.id });
     oneB.innerHTML = IC.once;
     oneB.onclick = () => {
-      const isCur = Q && !Q.lib && !Q.ended && Q.itemId === it.id;
-      if (isCur && Q.single){ togglePlay(); return; }            // déjà en « seul » : lecture / pause
-      if (S.repeat === 'one'){ S.repeat = 'off'; save(); updateModes(); }
-      if (isCur){ Q.single = true; updateModes(); if (audio.paused) togglePlay(); }
-      else playFromPlaylist(rootId, it.id, { single: true });
+      const P = playerOfItem(it.id);
+      if (!P) return playTrack(it.path, it.id);
+      if (players.some(Q => Q.itemId === it.id && isOnce(Q))) return playTrack(it.path, it.id);   // déjà « seul » : on le relance une fois de plus, en parallèle
+      // il joue déjà autrement : il s'arrêtera à la fin de ce morceau
+      if (P.kind === 'track'){ P.repeat = 'off'; P.audio.loop = false; }
+      else { P.stopAfter = true; if (P.repeat === 'one'){ P.repeat = 'off'; P.audio.loop = false; } }
+      updatePlayerRow(P); refreshLoopBtns(); if (P.audio.paused) togglePlayer(P);
     };
 
-    // Bouton « boucle » : joue uniquement ce morceau, en boucle
+    // Bouton « boucle » : joue ce morceau en boucle dans son propre lecteur
     const loopB = el('button', { class:'icon rowbtn loop1', 'data-id': it.id });
     loopB.innerHTML = IC.repeat + '<span class="b1">1</span>';
     loopB.onclick = () => {
-      const isCur = Q && !Q.lib && !Q.ended && Q.itemId === it.id;
-      if (isCur && S.repeat === 'one'){ togglePlay(); return; }   // déjà en boucle : lecture / pause
-      if (isCur) Q.single = false;
-      S.repeat = 'one'; save(); updateModes();
-      if (isCur){ if (audio.paused) togglePlay(); }
-      else playFromPlaylist(rootId, it.id);
+      const P = playerOfItem(it.id);
+      if (P && P.repeat === 'one') return togglePlayer(P);           // déjà en boucle : lecture / pause
+      if (P){ P.repeat = 'one'; P.audio.loop = true; P.stopAfter = false; updatePlayerRow(P); refreshLoopBtns(); if (P.audio.paused) togglePlayer(P); return; }
+      playTrack(it.path, it.id, { loop: true });
     };
 
-    // Bouton « superposer » : joue ce morceau en même temps que le reste
-    const layB = el('button', { class:'icon rowbtn lay1', 'data-id': it.id });
-    layB.innerHTML = IC.layers;
-    layB.onclick = () => toggleLayer(it);
-
-    li.append(grip, num, oneB, loopB, layB, nameCell, waveCell, durCell(key), volCell, rm);
+    li.append(grip, num, oneB, loopB, nameCell, waveCell, durCell(key), volCell, rm);
     ol.append(li);
   });
 }
 
 
 function markCurrent(){
-  document.querySelectorAll('#items .item').forEach(li => li.classList.toggle('current', !!(Q && !Q.lib && !Q.ended && li.dataset.id === Q.itemId)));
-  document.querySelectorAll('#lib li').forEach(li => li.classList.toggle('current', !!(Q && Q.lib && li.dataset.path === Q.lib)));
-  document.querySelectorAll('#items canvas.mini').forEach(drawMini);
-  refreshLoopBtns(); refreshLayerBtns();
-}
-function refreshLayerBtns(){
-  document.querySelectorAll('#items .lay1').forEach(b => {
-    const L = layers.find(l => l.itemId === b.dataset.id), paused = !!L && L.audio.paused;
-    b.classList.toggle('on', !!L);
-    b.classList.toggle('paused', paused);
-    b.title = !L ? 'Superposer : jouer ce morceau en même temps que le reste'
-      : paused ? 'Reprendre cette piste superposée' : 'Mettre en pause cette piste superposée';
+  // une ligne est « en cours » si un lecteur joue ce morceau (plusieurs à la fois possible)
+  document.querySelectorAll('#items .item').forEach(li => {
+    const P = playerOfItem(li.dataset.id);
+    li.classList.toggle('current', !!P);
+    li.classList.toggle('live', !!P && !P.audio.paused);
   });
+  document.querySelectorAll('#lib li').forEach(li => li.classList.toggle('current', players.some(P => P.libPath === li.dataset.path)));
+  document.querySelectorAll('#items canvas.mini').forEach(drawMini);
+  refreshLoopBtns();
 }
+const isOnce = P => (P.kind === 'track' && P.repeat === 'off') || !!P.stopAfter;
 function refreshLoopBtns(){
+  document.querySelectorAll('#items .num').forEach(b => {
+    const P = playerOfItem(b.dataset.id);
+    b.title = !P ? 'Jouer à partir de ce morceau et enchaîner la suite (en plus de ce qui joue déjà)' : P.audio.paused ? 'Reprendre' : 'Mettre en pause';
+  });
   document.querySelectorAll('#items .one1').forEach(b => {
-    const on = !!(Q && !Q.lib && !Q.ended && Q.itemId === b.dataset.id && Q.single), paused = on && audio.paused;
+    const on = players.some(Q => Q.itemId === b.dataset.id && isOnce(Q));
     b.classList.toggle('on', on);
-    b.classList.toggle('paused', paused);
-    b.title = !on ? 'Jouer seul : ce morceau une fois, sans enchaîner la suite de la liste'
-      : paused ? 'Reprendre' : 'Mettre en pause';
+    b.title = !on ? 'Jouer seul : ce morceau une fois, sans la suite de la liste (en plus de ce qui joue déjà)' : 'Le rejouer une fois de plus, par-dessus (pause et reprise : dans le lecteur en bas)';
   });
   document.querySelectorAll('#items .loop1').forEach(b => {
-    const on = !!(Q && !Q.lib && !Q.ended && Q.itemId === b.dataset.id && S.repeat === 'one');
-    const paused = on && audio.paused;
+    const P = playerOfItem(b.dataset.id), on = !!P && P.repeat === 'one', paused = on && P.audio.paused;
     b.classList.toggle('on', on);
     b.classList.toggle('paused', paused);
-    b.title = !on ? 'Jouer uniquement ce morceau, en boucle'
-      : paused ? 'Reprendre la boucle' : 'Mettre en pause (pour arrêter la boucle : bouton boucle en bas)';
+    b.title = !on ? 'Jouer ce morceau en boucle (en plus de ce qui joue déjà)' : paused ? 'Reprendre la boucle' : 'Mettre en pause';
   });
 }
 
@@ -1126,7 +1205,7 @@ function renderLib(){
     const li = el('li', { draggable:'true', 'data-path': p });
     li.ondragstart = e => { dragData = { type:'lib', path:p }; e.dataTransfer.effectAllowed = 'copy'; e.dataTransfer.setData('text/plain', p); };
     const play = el('button', { class:'icon', title:'Écouter' }, '▶');
-    play.onclick = () => playLib(p);
+    play.onclick = () => { const P = players.find(x => x.libPath === p); if (P) togglePlayer(P); else playTrack(p, null); };
     const name = el('span', { class:'lname' + (S.names[p] ? ' custom' : ''), title:'Double-clic pour renommer' }, displayName(p));
     const cell = el('div', { class:'namecell' }, name, el('span', { class:'file', title:p }, p));
     name.ondblclick = () => {
@@ -1167,18 +1246,22 @@ function addToPl(pl, paths){
 function rename(path, v){
   v = (v || '').trim();
   if (!v || v === baseName(path)) delete S.names[path]; else S.names[path] = v;
-  save(); renderPlaylist(); renderLib(); updateNow();
+  save(); renderPlaylist(); renderLib(); refreshPlayers();
 }
 function newPlaylist(parentId = null){
   const pl = { id: uid(), name: parentId ? 'Nouvelle sous-liste' : 'Nouvelle liste', items: [], parentId };
   const par = plById(parentId); if (par) par.collapsed = false;
-  S.playlists.push(pl); S.current = pl.id; save(); renderAll();
+  S.playlists.push(pl); S.current = pl.id;
+  // visible dans le groupe affiché (et dans « Tout »), masquée dans les autres
+  const others = G.groups.filter(g => g.id !== groupId);
+  if (others.length){ others.forEach(g => g.hidden.push(pl.id)); saveGroups(); }
+  save(); renderAll();
   const t = $('#plTitle'); t.focus(); t.select();
 }
 $('#newPl').onclick = () => newPlaylist(null);
 $('#plSub').onclick = () => { const pl = curPl(); if (pl) newPlaylist(pl.id); };
 $('#newPl2').onclick = e => { e.preventDefault(); newPlaylist(); };
-$('#plTitle').onchange = () => { const pl = curPl(); if (!pl) return; pl.name = $('#plTitle').value.trim() || 'Sans titre'; $('#plTitle').value = pl.name; save(); renderPlaylists(); updateNow(); };
+$('#plTitle').onchange = () => { const pl = curPl(); if (!pl) return; pl.name = $('#plTitle').value.trim() || 'Sans titre'; $('#plTitle').value = pl.name; save(); renderPlaylists(); refreshPlayers(); };
 $('#plTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#plSearch').oninput = () => { plQuery = fold($('#plSearch').value.trim()); renderPlaylists(); markHits(); };
 $('#plSearch').onkeydown = e => {
@@ -1194,17 +1277,17 @@ $('#plVol').oninput = () => {
   const pl = curPl(); if (!pl) return;
   const v = +$('#plVol').value;
   if (v === 100) delete pl.vol; else pl.vol = v / 100;
-  showPlVol(pl); applyGain(); layers.forEach(l => applyLayerGain(l)); save();
+  showPlVol(pl); players.forEach(P => applyGain(P)); save();
 };
 $('#plVol').ondblclick = () => { $('#plVol').value = '100'; $('#plVol').oninput(); };
 $('#plVolIcon').innerHTML = IC.vol;
-$('#plPlay').onclick = () => { const pl = curPl(); if (pl) playFromPlaylist(pl.id, null); };
+$('#plPlay').onclick = () => { const pl = curPl(); if (pl) playList(pl.id, 'normal'); };
 $('#plDelete').onclick = () => {
   const pl = curPl(); if (!pl) return;
-  const ds = descendants(pl);
-  if (!confirm('Supprimer la liste « ' + pl.name + ' »' + (ds.length ? ' et ses ' + ds.length + ' sous-liste' + (ds.length > 1 ? 's' : '') : '') + ' ? Les fichiers ne sont pas touchés.')) return;
+  const ds = descendants(pl), masked = ds.filter(d => isHidden(d)).length;
+  if (!confirm('Supprimer la liste « ' + pl.name + ' »' + (ds.length ? ' et ses ' + ds.length + ' sous-liste' + (ds.length > 1 ? 's' : '') + (masked ? ' (dont ' + masked + ' masquée' + (masked > 1 ? 's' : '') + ' dans ce groupe)' : '') : '') + ' ? Les fichiers ne sont pas touchés.')) return;
   const del = new Set([pl.id, ...ds.map(d => d.id)]);
-  if (Q && del.has(Q.plId)) stop(true);
+  players.filter(P => P.kind === 'list' && del.has(P.plId)).forEach(removePlayer);
   S.playlists = S.playlists.filter(p => !del.has(p.id));
   const roots = childrenOf(null);
   S.current = plById(pl.parentId) ? pl.parentId : (roots[0] ? roots[0].id : null);
@@ -1214,9 +1297,53 @@ $('#plDelete').onclick = () => {
 $('#plBody .scroll').ondragover = e => { if (dragData && (dragData.type === 'lib' || dragData.type === 'item')) e.preventDefault(); };
 $('#plBody .scroll').ondrop = e => { e.preventDefault(); const pl = curPl(); if (pl) dropInto(pl, null); };
 
+/* ---------- Menu des groupes ---------- */
+function renderGroups(){
+  const g = curGroup();
+  $('#grpName').textContent = g ? g.name : 'Tout';
+  $('#grpBtn').classList.toggle('on', !!g);
+  $('#grpEdit').hidden = !grpEditing;
+  if (g && document.activeElement !== $('#grpTitle')) $('#grpTitle').value = g.name;
+}
+function closeGroupMenu(){ $('#grpMenu').hidden = true; $('#grpBtn').setAttribute('aria-expanded', 'false'); }
+function openGroupMenu(){
+  const m = $('#grpMenu'), g = curGroup(); m.innerHTML = '';
+  const add = (label, fn, cls = '') => m.append(el('button', { class: cls, onclick: () => { closeGroupMenu(); fn(); } }, el('b', {}, label)));
+  add('Tout', () => setGroup(null), g ? '' : 'sel');
+  for (const x of [...G.groups].sort(byName)) add(x.name, () => setGroup(x.id), x === g ? 'sel' : '');
+  m.append(el('hr'));
+  add('＋ Nouveau groupe', newGroup);
+  if (g){ add('Modifier ce groupe', editGroup); add('Supprimer ce groupe', deleteGroup, 'danger'); }
+  m.hidden = false; $('#grpBtn').setAttribute('aria-expanded', 'true');
+}
+function editGroup(){
+  grpEditing = true;
+  $('#plSearch').value = ''; plQuery = '';           // toutes les listes doivent être visibles pour choisir
+  renderAll();
+}
+function newGroup(){
+  let n = 'Nouveau groupe', k = 2; while (G.groups.some(g => g.name === n)) n = 'Nouveau groupe ' + k++;
+  const g = { id: uid(), name: n, hidden: [] };
+  G.groups.push(g); saveGroups(); setGroup(g.id); editGroup();
+  $('#grpTitle').focus(); $('#grpTitle').select();
+}
+function deleteGroup(){
+  const g = curGroup(); if (!g || !confirm('Supprimer le groupe « ' + g.name + ' » ? Les listes ne sont pas touchées.')) return;
+  G.groups = G.groups.filter(x => x !== g); saveGroups(); setGroup(null);
+}
+$('#grpBtn').onclick = () => $('#grpMenu').hidden ? openGroupMenu() : closeGroupMenu();
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.grp')) closeGroupMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroupMenu(); });
+$('#grpTitle').oninput = () => { const g = curGroup(); if (!g) return; g.name = $('#grpTitle').value.trim() || 'Sans nom'; saveGroups(); renderGroups(); };
+$('#grpTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
+$('#grpAll').onclick = () => { const g = curGroup(); if (g){ g.hidden = []; saveGroups(); renderPlaylists(); } };
+$('#grpNone').onclick = () => { const g = curGroup(); if (g){ g.hidden = S.playlists.map(p => p.id); saveGroups(); renderPlaylists(); } };
+$('#grpDone').onclick = () => { grpEditing = false; renderAll(); };
+$('#grpEdit2').onclick = e => { e.preventDefault(); editGroup(); };
+
 /* ---------- Export / import ---------- */
 $('#exportBtn').onclick = () => {
-  const url = URL.createObjectURL(new Blob([payload()], { type:'application/json' }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ ...JSON.parse(payload()), groups: G.groups }, null, 2)], { type:'application/json' }));
   const a = el('a', { href: url, download: 'lalala-listes-' + dayStamp() + '.json' });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
@@ -1229,258 +1356,343 @@ $('#importInput').onchange = async e => {
     const j = JSON.parse(await f.text());
     if (!Array.isArray(j.playlists)) throw new Error('Fichier non reconnu');
     if (!confirm('Remplacer les ' + S.playlists.length + ' liste(s) actuelle(s) par les ' + j.playlists.length + ' du fichier ?')) return;
-    stop(true);
+    stopAll();
     S.playlists = cleanPlaylists(j.playlists);
     sanitizeTree();
     S.names = j.names && typeof j.names === 'object' ? j.names : {};
     S.current = childrenOf(null)[0] ? childrenOf(null)[0].id : null;
+    if (Array.isArray(j.groups)){ G = cleanGroups(j); saveGroups(); if (!curGroup()) setGroup(null); }
     save(); renderLib(); renderAll(); toast('Listes importées');
   } catch(err){ toast('Import impossible : ' + err.message); }
 };
 
-/* ---------- Lecteur ---------- */
-const audio = new Audio();
-audio.preload = 'auto';
-let ctx = null, gainNode = null, curURL = null;
-let Q = null;   // { plId, order:[itemIds], pos, itemId, ended } ou { lib: path }
-let errCount = 0;
+/* ---------- Lecteurs (Lalali : tout se joue en parallèle) ----------
+   Chaque son lancé a son propre lecteur, affiché en bas. Lancer un autre son n'arrête pas les précédents.
+   Deux sortes de lecteurs :
+   - « track » : un morceau, joué une fois (ou en boucle) ; le lecteur disparaît à la fin ;
+   - « list »  : une liste qui enchaîne ses morceaux (normal / aléatoire / boucle).
+   Ils ne sont pas mémorisés d'une session à l'autre. */
+const FADE_S = 3;
+const players = [];
+let ctx = null, masterGain = null;
 
 function ensureCtx(){
   if (!ctx){
     try {
       ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const src = ctx.createMediaElementSource(audio);
-      gainNode = ctx.createGain();
-      src.connect(gainNode).connect(ctx.destination);
-    } catch(e){ ctx = null; gainNode = null; }
+      masterGain = ctx.createGain(); masterGain.gain.value = S.master; masterGain.connect(ctx.destination);
+    } catch(e){ ctx = null; masterGain = null; }
   }
   if (ctx && ctx.state === 'suspended') ctx.resume();
 }
-function baseGain(){ if (!Q || Q.lib) return 1; const it = findItem(Q.plId, Q.itemId); return it ? it.vol * listGain(it.id) : 1; }
-function applyGain(smooth = 0.02){
-  if (fading) return;                      // pendant un fondu, on ne touche pas au volume
-  const g = baseGain() * S.master;
-  if (gainNode){
-    audio.volume = 1;
-    const p = gainNode.gain, t = ctx.currentTime;
-    const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t);
-    p.setTargetAtTime(g, t, smooth);
-  }
-  else audio.volume = Math.min(1, g);
+function rampTo(param, value, smooth){
+  const t = ctx.currentTime, v = param.value;
+  param.cancelScheduledValues(t); param.setValueAtTime(v, t); param.setTargetAtTime(value, t, smooth);
+}
+/* Volume d'un lecteur = volume du morceau dans sa liste × volume du lecteur (le volume général est appliqué à part) */
+function itemOf(P){ if (!P.itemId) return null; const o = ownerOf(P.itemId); return o ? o.items.find(i => i.id === P.itemId) : null; }
+function applyGain(P, smooth = 0.02){
+  if (P.fading) return;
+  const it = itemOf(P), g = (it ? it.vol * listGain(it.id) : 1) * P.vol;
+  if (P.gain){ P.audio.volume = 1; rampTo(P.gain.gain, g, smooth); }
+  else P.audio.volume = Math.min(1, g * S.master);
+}
+function applyMaster(){
+  if (masterGain) rampTo(masterGain.gain, S.master, 0.02);
+  else players.forEach(P => applyGain(P));
 }
 
-/* ---------- Fade out : baisse progressive puis pause ---------- */
-const FADE_S = 3;
-let fading = false, fadeTimer = null, fadeIv = null;
-function fadeOut(){
-  if (fading) return cancelFade(true);      // re-clic pendant le fondu : on annule
-  if (audio.paused || !audio.src) return;
-  fading = true;
-  if (gainNode){
-    const p = gainNode.gain, t = ctx.currentTime;
-    const v = p.value; p.cancelScheduledValues(t); p.setValueAtTime(v, t);
-    p.linearRampToValueAtTime(0, t + FADE_S);
-  } else {
-    const v0 = audio.volume, t0 = performance.now();
-    fadeIv = setInterval(() => { audio.volume = Math.max(0, v0 * (1 - (performance.now() - t0) / (FADE_S * 1000))); }, 50);
+function newPlayer(kind, opts){
+  ensureCtx();
+  const a = new Audio(); a.preload = 'auto';
+  const P = Object.assign({ id: uid(), kind, audio: a, url: null, src: null, gain: null, vol: 1,
+    plId: null, order: [], pos: 0, itemId: null, path: null, key: null, libPath: null,
+    shuffle: false, repeat: 'off', errCount: 0, token: 0, pendingSeek: null,
+    fading: false, fadeT: null, fadeIv: null, el: null }, opts);
+  if (ctx){
+    try { P.src = ctx.createMediaElementSource(a); P.gain = ctx.createGain(); P.src.connect(P.gain).connect(masterGain); }
+    catch(e){ P.src = P.gain = null; }
   }
-  fadeTimer = setTimeout(() => { audio.pause(); cancelFade(false); }, FADE_S * 1000 + 60);
-  updateFadeBtn();
-}
-function cancelFade(restoreSmoothly){
-  if (!fading) return;
-  fading = false;
-  clearTimeout(fadeTimer); clearInterval(fadeIv); fadeTimer = fadeIv = null;
-  applyGain(restoreSmoothly ? 0.15 : 0.001);   // remet le volume (en douceur si on continue de jouer)
-  updateFadeBtn();
-}
-function updateFadeBtn(){
-  const b = $('#fadeBtn');
-  b.classList.toggle('on', fading);
-  b.querySelector('span').textContent = fading ? 'Annuler' : 'Fade out';
-  b.title = fading ? 'Annuler le fondu et continuer la lecture' : 'Baisse le son progressivement sur ' + FADE_S + ' s puis met en pause (touche F)';
-  b.disabled = !fading && (audio.paused || !audio.src);
+  a.onplay = a.onpause = () => { updatePlayerRow(P); playersChanged(); startWaveLoop(); };
+  a.ontimeupdate = () => { updatePlayerTime(P); if (!waveRAF) drawPlayerWave(P); };
+  a.onloadedmetadata = () => {
+    if (P.pendingSeek != null && a.duration) a.currentTime = P.pendingSeek * a.duration;
+    P.pendingSeek = null; updatePlayerTime(P); drawPlayerWave(P);
+    if (P.key) setDur(P.key, a.duration);
+  };
+  a.onplaying = () => { P.errCount = 0; };
+  a.onended = () => playerNext(P, true);
+  a.onerror = () => { if (!a.getAttribute('src')) return; P.pendingSeek = null; toast('Format non lu par le navigateur : ' + playerTitle(P)); playerTrackError(P); };
+  players.push(P);
+  return P;
 }
 
-function buildOrder(pl, startId){
-  const ids = treeItems(pl).map(i => i.id);
-  if (!S.shuffle) return ids;
-  if (!startId) return shuffleArr(ids);
-  return [startId, ...shuffleArr(ids.filter(x => x !== startId))];
+/* Un morceau (d'une liste, ou de la bibliothèque si itemId est vide) */
+async function playTrack(path, itemId = null, { loop = false, seek = null } = {}){
+  if (!lib.size){ ensureCtx(); if (!(await ensureLib())) return; }
+  const key = resolvePath(path);
+  if (!key || !lib.get(key)) return toast('Fichier introuvable dans « ' + libName + ' »');
+  const P = newPlayer('track', { path, itemId, key, libPath: itemId ? null : path, repeat: loop ? 'one' : 'off', pendingSeek: seek });
+  renderPlayers();
+  await loadInto(P, key);
 }
-async function playFromPlaylist(plId, itemId, opts = {}){
+/* Une liste entière : mode 'normal' | 'shuffle' | 'loop'. Une seule lecture par liste : on la relance. */
+/* startId = commencer sur ce morceau ; fresh = toujours un nouveau lecteur (sinon on relance celui de la liste)
+   mode null = garder les réglages du lecteur existant */
+async function playList(plId, mode = 'normal', startId = null, fresh = false){
   const pl = plById(plId);
   if (!pl || !totalCount(pl)) return toast('Cette liste est vide');
   if (!lib.size){ ensureCtx(); if (!(await ensureLib())) return; }
-  const order = buildOrder(pl, itemId);
-  Q = { plId, order, pos: itemId ? Math.max(0, order.indexOf(itemId)) : 0, itemId: null, ended: false, single: !!opts.single };
-  updateModes();
-  errCount = 0;
-  startCurrent();
+  let P = fresh ? null : players.find(p => p.kind === 'list' && p.plId === plId);
+  if (!P){ P = newPlayer('list', { plId }); }
+  if (mode){ P.shuffle = mode === 'shuffle'; P.repeat = mode === 'loop' ? 'all' : 'off'; }
+  else if (P.repeat === 'one') P.repeat = 'off';
+  P.stopAfter = false;
+  P.order = buildOrder(P, startId); P.pos = startId ? Math.max(0, P.order.indexOf(startId)) : 0; P.errCount = 0;
+  renderPlayers();
+  startCurrent(P);
 }
-async function playLib(path){
-  if (!lib.size){ ensureCtx(); if (!(await ensureLib())) return; }
-  Q = { lib: path, itemId: null, ended: false };
-  errCount = 0;
-  const entry = lib.get(path);
-  if (entry) loadAndPlay(entry);
+function buildOrder(P, startId){
+  const pl = plById(P.plId), ids = pl ? treeItems(pl).map(i => i.id) : [];
+  if (!P.shuffle) return ids;
+  if (!startId) return shuffleArr(ids);
+  return [startId, ...shuffleArr(ids.filter(x => x !== startId))];
 }
-function startCurrent(){
-  if (!Q || Q.lib) return;
-  Q.itemId = Q.order[Q.pos];
-  const it = findItem(Q.plId, Q.itemId);
-  const entry = it && libEntry(it.path);
-  if (!entry){
-    if (++errCount > Q.order.length){ stop(); return toast('Aucun morceau de cette liste dans « ' + libName + ' » — ouvre le dossier qui contient toute ta musique (ex. _musique)'); }
-    return next(true);
+function startCurrent(P){
+  P.itemId = P.order[P.pos];
+  const it = findItem(P.plId, P.itemId), key = it && resolvePath(it.path);
+  P.path = it ? it.path : null; P.key = key || null;
+  if (!key){
+    if (++P.errCount > P.order.length){ toast('Aucun morceau de cette liste dans « ' + libName + ' »'); return removePlayer(P); }
+    return playerNext(P, true);
   }
-  loadAndPlay(entry);
+  loadInto(P, key);
 }
-let loadToken = 0;
-async function loadAndPlay(entry){
-  const token = ++loadToken;
-  cancelFade(false);
+async function loadInto(P, key){
+  const token = ++P.token;
+  cancelFade(P, false);
   ensureCtx();
   let f;
-  try { f = await entry.getFile(); }
-  catch(e){ if (token !== loadToken) return; toast('Fichier inaccessible — reconnecte le dossier'); return onTrackError(); }
-  if (token !== loadToken) return;          // un autre morceau a été demandé entre-temps
-  if (curURL) URL.revokeObjectURL(curURL);
-  curURL = URL.createObjectURL(f);
-  setWaveKey(Q && Q.lib ? Q.lib : resolvePath((findItem(Q.plId, Q.itemId) || {}).path || ''));
-  audio.src = curURL;
-  audio.loop = S.repeat === 'one';
-  applyGain();
-  updateNow(); renderPlaylists(); markCurrent();
-  try { await audio.play(); } catch(e){ if (e.name !== 'AbortError') toast('Lecture impossible : ' + e.message); }
+  try { f = await lib.get(key).getFile(); }
+  catch(e){ if (token !== P.token) return; toast('Fichier inaccessible — reconnecte le dossier'); return playerTrackError(P); }
+  if (token !== P.token || !players.includes(P)) return;      // un autre morceau a été demandé entre-temps
+  if (P.url) URL.revokeObjectURL(P.url);
+  P.url = URL.createObjectURL(f);
+  P.audio.src = P.url;
+  P.audio.loop = P.repeat === 'one';
+  applyGain(P, 0.001);
+  updatePlayerRow(P); updatePlayerTime(P); playersChanged();
+  peaksFor(key, true).then(() => { drawPlayerWave(P); document.querySelectorAll('#items canvas.mini').forEach(cv => { if (cv.dataset.key === key) drawMini(cv); }); });
+  try { await P.audio.play(); } catch(e){ if (e.name !== 'AbortError') toast('Lecture impossible : ' + e.message); }
 }
-function onTrackError(){
-  if (!Q) return;
-  if (Q.lib){ stop(); return; }
-  if (++errCount > Q.order.length){ stop(); return; }
-  next(true);
+function playerTrackError(P){
+  if (P.kind === 'track' || ++P.errCount > P.order.length) return removePlayer(P);
+  playerNext(P, true);
 }
-audio.onerror = () => { if (!audio.src) return; pendingSeek = null; toast('Format non lu par le navigateur : ' + (nowTitle() || 'morceau')); onTrackError(); };
-audio.onplaying = () => { errCount = 0; };
-audio.onended = () => next(true);
-
-function next(auto = false){
-  if (!Q) return;
-  if (Q.lib){ stop(); return; }
-  const pl = plById(Q.plId); if (!pl){ stop(true); return; }
-  if (Q.single && auto) return stop();          // « jouer seul » : on s'arrête après ce morceau
-  if (Q.pos < Q.order.length - 1){ Q.pos++; return startCurrent(); }
-  // fin de liste
-  if (S.repeat === 'all' || (!auto && S.repeat === 'one')){
-    const last = Q.order[Q.pos];
-    let o = S.shuffle ? shuffleArr(treeItems(pl).map(i => i.id)) : treeItems(pl).map(i => i.id);
-    if (S.shuffle && o.length > 1 && o[0] === last) [o[0], o[1]] = [o[1], o[0]];
-    Q.order = o; Q.pos = 0; return startCurrent();
+function playerNext(P, auto = false){
+  if (P.kind === 'track'){ if (auto) removePlayer(P); return; }   // morceau terminé (sans boucle) : le lecteur disparaît
+  const pl = plById(P.plId); if (!pl) return removePlayer(P);
+  if (P.stopAfter && auto) return removePlayer(P);                // « jouer seul » demandé en cours de route
+  if (P.pos < P.order.length - 1){ P.pos++; return startCurrent(P); }
+  if (P.repeat === 'all' || !auto){
+    const last = P.order[P.pos];
+    const o = buildOrder(P, null);
+    if (P.shuffle && o.length > 1 && o[0] === last) [o[0], o[1]] = [o[1], o[0]];
+    P.order = o; P.pos = 0; return startCurrent(P);
   }
-  if (auto) stop();
+  removePlayer(P);                                                 // fin de liste
 }
-function prev(){
-  if (!Q) return;
-  if (audio.currentTime > 3 || Q.lib || Q.pos <= 0){ audio.currentTime = 0; if (audio.paused) audio.play().catch(()=>{}); return; }
-  Q.pos--; startCurrent();
+function playerPrev(P){
+  if (P.kind === 'track' || P.audio.currentTime > 3 || P.pos <= 0){ P.audio.currentTime = 0; if (P.audio.paused) togglePlayer(P); return; }
+  P.pos--; startCurrent(P);
 }
-function stop(clear = false){
-  audio.pause();
-  if (clear){
-    loadToken++; Q = null; audio.removeAttribute('src'); audio.load();
-    wavePeaks = null; waveKey = null; $('#tCur').textContent = $('#tDur').textContent = '0:00'; drawWave();
-  }
-  else { try { audio.currentTime = 0; } catch(e){} if (Q) Q.ended = true; }
-  updateNow(); renderPlaylists(); markCurrent();
-}
-function togglePlay(){
-  if (!Q || Q.ended){
-    if (Q && Q.ended) return Q.lib ? playLib(Q.lib) : Q.single ? playFromPlaylist(Q.plId, Q.itemId, { single: true }) : playFromPlaylist(Q.plId, null);
-    const pl = curPl();
-    if (pl && totalCount(pl)) return playFromPlaylist(pl.id, null);
-    return;
-  }
+function togglePlayer(P){
   ensureCtx();
-  if (fading) return cancelFade(true);
-  if (audio.paused) audio.play().catch(() => {}); else audio.pause();
+  if (P.fading) return cancelFade(P, true);
+  if (P.audio.paused) P.audio.play().catch(() => {}); else P.audio.pause();
+}
+function stopPlayer(P){ cancelFade(P, false); P.audio.pause(); try { P.audio.currentTime = 0; } catch(e){} updatePlayerTime(P); drawPlayerWave(P); }
+function removePlayer(P){
+  const i = players.indexOf(P); if (i < 0) return;
+  players.splice(i, 1);
+  P.token++;
+  clearTimeout(P.fadeT); clearInterval(P.fadeIv);
+  const a = P.audio;
+  a.onplay = a.onpause = a.ontimeupdate = a.onloadedmetadata = a.onplaying = a.onended = a.onerror = null;
+  a.pause(); a.removeAttribute('src'); a.load();
+  try { if (P.src) P.src.disconnect(); if (P.gain) P.gain.disconnect(); } catch(e){}
+  if (P.url) URL.revokeObjectURL(P.url);
+  renderPlayers(); playersChanged();
 }
 
-/* Garde la file d'attente cohérente quand on modifie la liste en cours de lecture */
-function syncQueue(){
-  if (!Q || Q.lib) return;
-  const pl = plById(Q.plId);
-  if (!pl){ stop(true); return; }
-  const ids = treeItems(pl).map(i => i.id), set = new Set(ids);
-  if (!S.shuffle){
-    const idx = ids.indexOf(Q.itemId);
-    if (idx >= 0) Q.pos = idx;
-    else { const nextId = Q.order.slice(Q.pos + 1).find(id => set.has(id)); Q.pos = nextId ? ids.indexOf(nextId) - 1 : ids.length - 1; }
-    Q.order = ids;
+/* Fondu : baisse progressive puis retire le lecteur ; re-clic = annuler */
+function fadePlayer(P){
+  if (P.fading) return cancelFade(P, true);
+  if (P.audio.paused) return;
+  P.fading = true;
+  if (P.gain){
+    const p = P.gain.gain, t = ctx.currentTime, v = p.value;
+    p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(0, t + FADE_S);
   } else {
-    const played = Q.order.slice(0, Q.pos + 1).filter(id => set.has(id));
-    const rest = Q.order.slice(Q.pos + 1).filter(id => set.has(id));
-    const known = new Set([...played, ...rest]);
-    for (const f of ids.filter(id => !known.has(id))) rest.splice(Math.floor(Math.random() * (rest.length + 1)), 0, f);
-    Q.order = [...played, ...rest]; Q.pos = played.length - 1;
+    const v0 = P.audio.volume, t0 = performance.now();
+    P.fadeIv = setInterval(() => { P.audio.volume = Math.max(0, v0 * (1 - (performance.now() - t0) / (FADE_S * 1000))); }, 50);
+  }
+  P.fadeT = setTimeout(() => { P.fading = false; removePlayer(P); }, FADE_S * 1000 + 60);
+  updatePlayerRow(P); updateGlobalBar();
+}
+function cancelFade(P, restoreSmoothly){
+  if (!P.fading) return;
+  P.fading = false;
+  clearTimeout(P.fadeT); clearInterval(P.fadeIv); P.fadeT = P.fadeIv = null;
+  applyGain(P, restoreSmoothly ? 0.15 : 0.001);
+  updatePlayerRow(P); updateGlobalBar();
+}
+
+/* Commandes générales */
+const anyPlaying = () => players.some(P => !P.audio.paused);
+function togglePauseAll(){
+  if (!players.length) return;
+  if (anyPlaying()){ players.forEach(P => { cancelFade(P, false); if (!P.audio.paused) P.audio.pause(); }); }
+  else { ensureCtx(); players.forEach(P => P.audio.play().catch(() => {})); }
+}
+function fadeAll(){
+  const live = players.filter(P => !P.audio.paused);
+  if (live.some(P => !P.fading)) live.forEach(P => { if (!P.fading) fadePlayer(P); });
+  else players.forEach(P => cancelFade(P, true));
+}
+function stopAll(){ [...players].forEach(removePlayer); }
+const lastListPlayer = () => [...players].reverse().find(P => P.kind === 'list');
+
+/* Garde les files d'attente cohérentes quand on modifie les listes */
+function syncQueues(){
+  for (const P of [...players]){
+    if (P.kind !== 'list') continue;
+    const pl = plById(P.plId);
+    if (!pl){ removePlayer(P); continue; }
+    const ids = treeItems(pl).map(i => i.id), set = new Set(ids);
+    if (!P.shuffle){
+      const idx = ids.indexOf(P.itemId);
+      if (idx >= 0) P.pos = idx;
+      else { const nextId = P.order.slice(P.pos + 1).find(id => set.has(id)); P.pos = nextId ? ids.indexOf(nextId) - 1 : ids.length - 1; }
+      P.order = ids;
+    } else {
+      const played = P.order.slice(0, P.pos + 1).filter(id => set.has(id));
+      const rest = P.order.slice(P.pos + 1).filter(id => set.has(id));
+      const known = new Set([...played, ...rest]);
+      for (const f of ids.filter(id => !known.has(id))) rest.splice(Math.floor(Math.random() * (rest.length + 1)), 0, f);
+      P.order = [...played, ...rest]; P.pos = played.length - 1;
+    }
   }
 }
 
-/* ---------- Affichage du lecteur ---------- */
-function nowTitle(){
-  if (!Q) return '';
-  if (Q.lib) return displayName(Q.lib);
-  const it = findItem(Q.plId, Q.itemId); return it ? displayName(it.path) : '';
+/* ---------- Affichage des lecteurs ---------- */
+const playerTitle = P => P.path ? displayName(P.path) : (P.kind === 'list' && plById(P.plId) ? plById(P.plId).name : '…');
+function playerSub(P){
+  if (P.kind === 'list'){
+    const pl = plById(P.plId);
+    return 'Liste « ' + (pl ? pathName(pl) : '?') + ' » · ' + (P.pos + 1) + '/' + P.order.length + (P.stopAfter ? ' · s’arrête après ce morceau' : '');
+  }
+  const owner = P.itemId ? ownerOf(P.itemId) : null;
+  return owner ? pathName(owner) : 'Bibliothèque';
 }
-function updateNow(){
-  const t = nowTitle();
-  $('#nowT').textContent = t || '—';
-  const pl = Q && Q.plId ? plById(Q.plId) : null;
-  const owner = Q && Q.itemId ? ownerOf(Q.itemId) : null;
-  $('#nowS').textContent = !Q ? 'Rien en lecture' : Q.lib ? 'Bibliothèque' : (owner ? pathName(owner) : pl ? pl.name : '') + (Q.ended ? ' · terminé' : '');
-  document.title = t && Q && !Q.ended ? t + ' — Lalala' : 'Lalala';
-  if ('mediaSession' in navigator && t){ try { navigator.mediaSession.metadata = new MediaMetadata({ title: t, album: pl ? pl.name : 'Lalala' }); } catch(e){} }
+function renderPlayers(){
+  const box = $('#players'); box.innerHTML = '';
+  for (const P of players){
+    const btn = (cls, title, icon, fn) => { const b = el('button', { class:'lbtn ' + cls, title }); b.innerHTML = icon; b.onclick = fn; return b; };
+    const ctl = el('div', { class:'pctl' });
+    const pp = btn('pp', 'Lecture / pause', IC.play, () => togglePlayer(P));
+    const stop = btn('', 'Stop : arrête et revient au début', IC.stop, () => stopPlayer(P));
+    let shuf = null, rep;
+    if (P.kind === 'list'){
+      shuf = btn('', 'Lecture aléatoire', IC.shuffle, () => {
+        P.shuffle = !P.shuffle;
+        const ids = treeItems(plById(P.plId)).map(i => i.id);
+        if (P.shuffle){ P.order = [P.itemId, ...shuffleArr(ids.filter(x => x !== P.itemId))]; P.pos = 0; }
+        else { P.order = ids; P.pos = Math.max(0, ids.indexOf(P.itemId)); }
+        updatePlayerRow(P);
+      });
+      rep = btn('', '', IC.repeat, () => { P.repeat = { off:'all', all:'one', one:'off' }[P.repeat]; P.audio.loop = P.repeat === 'one'; updatePlayerRow(P); playersChanged(); });
+      ctl.append(btn('', 'Précédent', IC.prev, () => playerPrev(P)), pp, stop, btn('', 'Suivant', IC.next, () => playerNext(P, false)), shuf, rep);
+    } else {
+      rep = btn('', '', IC.repeat, () => { P.repeat = P.repeat === 'one' ? 'off' : 'one'; P.audio.loop = P.repeat === 'one'; updatePlayerRow(P); playersChanged(); });
+      ctl.append(pp, stop, rep);
+    }
+    const cv = el('canvas');
+    const lw = el('div', { class:'lw', title:'Clique pour te déplacer dans le morceau' }, cv);
+    lw.onclick = e => {
+      const r = lw.getBoundingClientRect();
+      if (P.audio.duration) P.audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * P.audio.duration;
+      drawPlayerWave(P);
+    };
+    const time = el('span', { class:'ltime' }, '0:00');
+    const vol = el('input', { type:'range', min:'0', max:'200', title:'Volume de ce lecteur (double-clic : 100 %)' });
+    vol.value = String(Math.round(P.vol * 100));
+    vol.oninput = () => { P.vol = vol.value / 100; applyGain(P); };
+    vol.ondblclick = () => { vol.value = '100'; P.vol = 1; applyGain(P); };
+    const fade = el('button', { class:'fade' });
+    fade.innerHTML = IC.fade + '<span>Fade out</span>';
+    fade.onclick = () => fadePlayer(P);
+    const close = el('button', { class:'icon', title:'Arrêter et retirer ce lecteur' }, '✕');
+    close.onclick = () => removePlayer(P);
+    const t = el('b'), s = el('small');
+    const row = el('div', { class:'player' + (P.kind === 'list' ? ' plist' : '') }, el('div', { class:'lt' }, t, s), ctl, lw, time, vol, fade, close);
+    P.el = { row, pp, rep, shuf, cv, time, fade, t, s };
+    box.append(row);
+    updatePlayerRow(P); updatePlayerTime(P);
+  }
+  requestAnimationFrame(() => players.forEach(drawPlayerWave));
+  updateGlobalBar();
 }
-function updatePlayBtn(){
-  const playing = !audio.paused && !!audio.src;
-  $('#playBtn').innerHTML = playing ? IC.pause : IC.play;
-  document.body.classList.toggle('playing', playing);
-  $('#stopBtn').disabled = !audio.src;
-  updateFadeBtn();
-  refreshLoopBtns();
+function updatePlayerRow(P){
+  if (!P.el) return;
+  const playing = !P.audio.paused;
+  P.el.t.textContent = playerTitle(P);
+  P.el.s.textContent = playerSub(P);
+  P.el.row.title = P.path || '';
+  P.el.pp.innerHTML = playing ? IC.pause : IC.play;
+  P.el.pp.title = P.fading ? 'Annuler le fondu' : playing ? 'Pause' : 'Lecture';
+  if (P.el.shuf) P.el.shuf.classList.toggle('on', P.shuffle);
+  P.el.rep.classList.toggle('on', P.repeat !== 'off');
+  P.el.rep.innerHTML = IC.repeat + (P.kind === 'list' && P.repeat === 'one' ? '<span class="badge">1</span>' : '');
+  P.el.rep.title = P.kind === 'list'
+    ? { off:'Boucle : non', all:'Boucle : toute la liste', one:'Boucle : ce morceau' }[P.repeat]
+    : (P.repeat === 'one' ? 'Boucle activée (clique pour la couper : le lecteur s’arrêtera à la fin)' : 'Jouer en boucle');
+  P.el.fade.classList.toggle('on', P.fading);
+  P.el.fade.querySelector('span').textContent = P.fading ? 'Annuler' : 'Fade out';
+  P.el.fade.title = P.fading ? 'Annuler le fondu et continuer' : 'Baisse le son sur ' + FADE_S + ' s puis retire la piste';
+  P.el.fade.disabled = !P.fading && !playing;
 }
-function updateModes(){
-  const sb = $('#shuffleBtn'), rb = $('#repeatBtn');
-  sb.classList.toggle('on', S.shuffle); sb.setAttribute('aria-pressed', S.shuffle);
-  rb.classList.toggle('on', S.repeat !== 'off');
-  rb.innerHTML = IC.repeat + (S.repeat === 'one' ? '<span class="badge">1</span>' : '');
-  const lbl = { off:'Boucle : non', all:'Boucle : liste', one:'Boucle : morceau' }[S.repeat];
-  rb.title = lbl;
-  $('#modeLbl').textContent = (Q && Q.single && S.repeat !== 'one') ? 'Un seul morceau' : (S.shuffle ? 'Aléatoire · ' : 'Normal · ') + lbl.replace('Boucle : ', 'boucle ');
-  audio.loop = S.repeat === 'one';
-  refreshLoopBtns();
+function updatePlayerTime(P){ if (P.el) P.el.time.textContent = fmt(P.audio.currentTime) + ' / ' + fmt(P.audio.duration); }
+function drawPlayerWave(P){
+  if (!P.el || !P.el.cv.isConnected) return;
+  drawPeaks(P.el.cv, P.key && waveCache.has(P.key) ? waveCache.get(P.key) : null, P.audio.duration ? P.audio.currentTime / P.audio.duration : 0, 2);
 }
-audio.onplay = audio.onpause = () => { updatePlayBtn(); renderPlaylists(); };
-let seeking = false;
-audio.ontimeupdate = () => {
-  if (seeking) return;
-  $('#tCur').textContent = fmt(audio.currentTime);
-  $('#seek').value = audio.duration ? String(Math.round(audio.currentTime / audio.duration * 1000)) : '0';
-  if (!waveRAF) drawWave();
-};
-audio.onloadedmetadata = () => {
-  if (pendingSeek != null && audio.duration){ audio.currentTime = pendingSeek * audio.duration; }
-  pendingSeek = null;
-  $('#tDur').textContent = fmt(audio.duration); drawWave();
-  if (waveKey) setDur(waveKey, audio.duration);
-};
+function updateGlobalBar(){
+  const n = players.length, live = players.filter(P => !P.audio.paused).length;
+  $('#gInfo').textContent = !n ? 'Rien en lecture — ▶ à côté d’un morceau pour le lancer (plusieurs sons peuvent jouer en même temps)'
+    : live + ' en lecture' + (n > live ? ' · ' + (n - live) + ' en pause' : '');
+  const pa = $('#pauseAllBtn');
+  pa.innerHTML = (live ? IC.pause : IC.play) + '<span>' + (live ? 'Tout mettre en pause' : 'Tout reprendre') + '</span>';
+  pa.disabled = !n;
+  const fa = $('#fadeAllBtn'), fading = players.some(P => P.fading);
+  fa.classList.toggle('on', fading && !players.some(P => !P.audio.paused && !P.fading));
+  fa.querySelector('span').textContent = fa.classList.contains('on') ? 'Annuler' : 'Fade out tout';
+  fa.disabled = !live && !fading;
+  $('#stopAllBtn').disabled = !n;
+  const first = players.find(P => !P.audio.paused);
+  document.title = first ? playerTitle(first) + (live > 1 ? ' (+' + (live - 1) + ')' : '') + ' — Lalali2' : 'Lalali2';
+}
+/* Un lecteur a démarré, s'est arrêté ou a changé de morceau : met à jour le reste de la page */
+function playersChanged(){ markCurrent(); renderPlaylists(); updateGlobalBar(); }
+function refreshPlayers(){ players.forEach(P => { updatePlayerRow(P); updatePlayerTime(P); }); updateGlobalBar(); }
 
-/* ---------- Formes d'onde (en bas + sur chaque ligne) ----------
+/* ---------- Formes d'onde (lecteurs + chaque ligne) ----------
    Calculées une fois par fichier, à la demande (lignes visibles), une à la fois,
    puis gardées en mémoire et dans le navigateur (IndexedDB) pour les fois suivantes. */
 const WAVE_N = 600;
 const waveCache = new Map();      // chemin -> Uint8Array(600) | null (illisible)
 const wavePending = new Map(), waveQueue = [], waveFails = new Map();
-let waveBusy = false, wavePeaks = null, waveKey = null, waveRAF = 0, pendingSeek = null;
+let waveBusy = false, waveRAF = 0;
 function peaksFor(key, prio = false){
   if (waveCache.has(key)) return Promise.resolve(waveCache.get(key));
   if (wavePending.has(key)){
@@ -1544,7 +1756,7 @@ function redrawAllWaves(){
   if (redrawRAF) return;
   redrawRAF = requestAnimationFrame(() => {
     redrawRAF = 0; colorCache = null;
-    drawWave(); document.querySelectorAll('#items canvas.mini').forEach(drawMini); layers.forEach(drawLayerWave);
+    players.forEach(drawPlayerWave); document.querySelectorAll('#items canvas.mini').forEach(drawMini);
   });
 }
 /* Dessine des barres dans un canvas. prog = progression 0..1, ou null (pas de tête de lecture) */
@@ -1574,13 +1786,13 @@ function drawPeaks(cv, peaks, prog, barW = 2){
   g.globalAlpha = 1;
   if (px >= 0 && prog > 0){ g.fillStyle = C.rest; g.fillRect(Math.min(W - dpr, px), 0, dpr, H); }
 }
-const curProg = () => audio.duration ? audio.currentTime / audio.duration : 0;
+const playerOfItem = id => players.find(P => P.itemId === id);
 function drawMini(cv){
   const key = cv.dataset.key;
   if (!key){ const g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height); return; }
   if (!waveCache.has(key)) return;           // pas encore calculée : on attend
-  const isCur = cv.closest('.item') && cv.closest('.item').classList.contains('current');
-  drawPeaks(cv, waveCache.get(key), isCur ? curProg() : null, 2);
+  const li = cv.closest('.item'), P = li && playerOfItem(li.dataset.id);
+  drawPeaks(cv, waveCache.get(key), P && P.audio.duration ? P.audio.currentTime / P.audio.duration : null, 2);
 }
 /* ---------- Durée des morceaux : lue dans l'en-tête du fichier (rapide), gardée en cache ---------- */
 const durCache = new Map(), durWait = new Map(), durFails = new Map(), durQueue = [];   // clés = chemins de la bibliothèque
@@ -1646,207 +1858,29 @@ const miniObs = new IntersectionObserver(entries => {
     peaksFor(cv.dataset.key).then(() => { if (cv.isConnected) drawMini(cv); });
   }
 }, { rootMargin: '300px 0px' });
-function setWaveKey(key){
-  waveKey = key || null;
-  wavePeaks = key && waveCache.has(key) ? waveCache.get(key) : null;
-  drawWave();
-  if (key && !waveCache.has(key)) peaksFor(key, true).then(p => {
-    if (waveKey === key){ wavePeaks = p; drawWave(); }
-    document.querySelectorAll('#items canvas.mini').forEach(cv => { if (cv.dataset.key === key) drawMini(cv); });
-  });
+/* Animation de la progression : tourne tant qu'au moins un lecteur joue */
+function waveLoop(){
+  players.forEach(drawPlayerWave);
+  document.querySelectorAll('#items .item.current canvas.mini').forEach(drawMini);
+  waveRAF = anyPlaying() ? requestAnimationFrame(waveLoop) : 0;
 }
-function drawWave(){
-  drawPeaks($('#waveCv'), wavePeaks, audio.src ? curProg() : 0, 2);
-  const cur = document.querySelector('#items .item.current canvas.mini');
-  if (cur) drawMini(cur);
-}
-/* Animation de la progression : tourne tant qu'au moins une piste joue */
-const anyPlaying = () => !audio.paused || layers.some(l => !l.audio.paused);
-function waveLoop(){ drawWave(); layers.forEach(drawLayerWave); waveRAF = anyPlaying() ? requestAnimationFrame(waveLoop) : 0; }
 function startWaveLoop(){ if (!waveRAF && anyPlaying()) waveRAF = requestAnimationFrame(waveLoop); }
-audio.addEventListener('play', startWaveLoop);
-audio.addEventListener('seeked', drawWave);
 window.addEventListener('resize', redrawAllWaves);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawAllWaves);
-$('#wave').addEventListener('pointermove', e => {
-  const r = $('#wave').getBoundingClientRect(), x = Math.max(0, Math.min(r.width, e.clientX - r.left));
-  const hv = $('#waveHov'); hv.style.left = x + 'px';
-  $('#seek').title = audio.duration ? fmt(x / r.width * audio.duration) : '';
-});
-$('#seek').oninput = () => { seeking = true; if (audio.duration) $('#tCur').textContent = fmt($('#seek').value / 1000 * audio.duration); };
-$('#seek').onchange = () => { if (audio.duration) audio.currentTime = $('#seek').value / 1000 * audio.duration; seeking = false; drawWave(); };
 
-/* ---------- Pistes superposées ----------
-   Morceaux joués en même temps que le lecteur principal (ambiance, bruitages…).
-   Chacun a son propre lecteur audio, son volume, sa boucle et son fondu. Ils ne sont pas mémorisés. */
-const layers = [];
-async function toggleLayer(it){
-  const ex = layers.find(l => l.itemId === it.id);
-  if (ex) return layerTogglePlay(ex);
-  if (!lib.size){ ensureCtx(); if (!(await ensureLib())) return; }
-  const key = resolvePath(it.path), entry = key && lib.get(key);
-  if (!entry) return toast('Fichier introuvable dans « ' + libName + ' »');
-  ensureCtx();
-  let f;
-  try { f = await entry.getFile(); } catch(e){ return toast('Fichier inaccessible — reconnecte le dossier'); }
-  if (layers.some(l => l.itemId === it.id)) return;        // double clic pendant le chargement
-  const a = new Audio();
-  const L = { id: uid(), itemId: it.id, path: it.path, key, audio: a, url: URL.createObjectURL(f),
-              vol: it.vol, loop: true, fading: false, fadeT: null, fadeIv: null, src: null, gain: null, el: null };
-  a.preload = 'auto'; a.src = L.url; a.loop = L.loop;
-  if (ctx){
-    try { L.src = ctx.createMediaElementSource(a); L.gain = ctx.createGain(); L.src.connect(L.gain).connect(ctx.destination); }
-    catch(e){ L.src = L.gain = null; }
-  }
-  a.onplay = a.onpause = () => { updateLayerRow(L); refreshLayerBtns(); startWaveLoop(); };
-  a.ontimeupdate = a.onloadedmetadata = () => updateLayerTime(L);
-  a.onended = () => removeLayer(L);                         // seulement si la boucle est coupée
-  a.onerror = () => { toast('Format non lu par le navigateur : ' + displayName(L.path)); removeLayer(L); };
-  layers.push(L);
-  applyLayerGain(L);
-  renderLayers();
-  peaksFor(key, true).then(() => drawLayerWave(L));
-  try { await a.play(); } catch(e){}
-}
-function applyLayerGain(L, smooth = 0.02){
-  if (L.fading) return;
-  const g = L.vol * listGain(L.itemId) * S.master;
-  if (L.gain){
-    L.audio.volume = 1;
-    const p = L.gain.gain, t = ctx.currentTime, v = p.value;
-    p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.setTargetAtTime(g, t, smooth);
-  } else L.audio.volume = Math.min(1, g);
-}
-function layerTogglePlay(L){
-  ensureCtx();
-  if (L.fading) return cancelLayerFade(L, true);
-  if (L.audio.paused) L.audio.play().catch(() => {}); else L.audio.pause();
-}
-function fadeLayer(L){
-  if (L.fading) return cancelLayerFade(L, true);
-  if (L.audio.paused) return;
-  L.fading = true;
-  if (L.gain){
-    const p = L.gain.gain, t = ctx.currentTime, v = p.value;
-    p.cancelScheduledValues(t); p.setValueAtTime(v, t); p.linearRampToValueAtTime(0, t + FADE_S);
-  } else {
-    const v0 = L.audio.volume, t0 = performance.now();
-    L.fadeIv = setInterval(() => { L.audio.volume = Math.max(0, v0 * (1 - (performance.now() - t0) / (FADE_S * 1000))); }, 50);
-  }
-  L.fadeT = setTimeout(() => { L.audio.pause(); cancelLayerFade(L, false); }, FADE_S * 1000 + 60);
-  updateLayerRow(L);
-}
-function cancelLayerFade(L, restoreSmoothly){
-  if (!L.fading) return;
-  L.fading = false;
-  clearTimeout(L.fadeT); clearInterval(L.fadeIv); L.fadeT = L.fadeIv = null;
-  applyLayerGain(L, restoreSmoothly ? 0.15 : 0.001);
-  updateLayerRow(L);
-}
-function removeLayer(L){
-  const i = layers.indexOf(L); if (i < 0) return;
-  layers.splice(i, 1);
-  clearTimeout(L.fadeT); clearInterval(L.fadeIv);
-  const a = L.audio;
-  a.onplay = a.onpause = a.ontimeupdate = a.onloadedmetadata = a.onended = a.onerror = null;
-  a.pause(); a.removeAttribute('src'); a.load();
-  try { if (L.src) L.src.disconnect(); if (L.gain) L.gain.disconnect(); } catch(e){}
-  URL.revokeObjectURL(L.url);
-  renderLayers(); refreshLayerBtns();
-}
-function renderLayers(){
-  const box = $('#layers'); box.innerHTML = '';
-  for (const L of layers){
-    const owner = ownerOf(L.itemId);
-    const pp = el('button', { class:'lbtn pp' });
-    pp.onclick = () => layerTogglePlay(L);
-    const loop = el('button', { class:'lbtn' });
-    loop.innerHTML = IC.repeat;
-    loop.onclick = () => { L.loop = !L.loop; L.audio.loop = L.loop; updateLayerRow(L); };
-    const cv = el('canvas');
-    const lw = el('div', { class:'lw', title:'Clique pour te déplacer dans le morceau' }, cv);
-    lw.onclick = e => {
-      const r = lw.getBoundingClientRect();
-      if (L.audio.duration) L.audio.currentTime = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * L.audio.duration;
-      drawLayerWave(L);
-    };
-    const time = el('span', { class:'ltime' }, '0:00');
-    const vol = el('input', { type:'range', min:'0', max:'200', title:'Volume de cette piste (double-clic : 100 %)' });
-    vol.value = String(Math.round(L.vol * 100));
-    vol.oninput = () => { L.vol = vol.value / 100; applyLayerGain(L); };
-    vol.ondblclick = () => { vol.value = '100'; L.vol = 1; applyLayerGain(L); };
-    const fade = el('button', { class:'fade' });
-    fade.innerHTML = IC.fade + '<span>Fade out</span>';
-    fade.onclick = () => fadeLayer(L);
-    const close = el('button', { class:'icon', title:'Arrêter et retirer cette piste' }, '✕');
-    close.onclick = () => removeLayer(L);
-    const row = el('div', { class:'layer' },
-      el('div', { class:'lt', title: L.path }, el('b', {}, displayName(L.path)), el('small', {}, 'Superposé' + (owner ? ' · ' + pathName(owner) : ''))),
-      pp, loop, lw, time, vol, fade, close);
-    L.el = { row, pp, loop, cv, time, fade };
-    box.append(row);
-    updateLayerRow(L); updateLayerTime(L);
-  }
-  requestAnimationFrame(() => layers.forEach(drawLayerWave));
-}
-function updateLayerRow(L){
-  if (!L.el) return;
-  const playing = !L.audio.paused;
-  L.el.pp.innerHTML = playing ? IC.pause : IC.play;
-  L.el.pp.title = L.fading ? 'Annuler le fondu' : playing ? 'Pause' : 'Lecture';
-  L.el.loop.classList.toggle('on', L.loop);
-  L.el.loop.title = L.loop ? 'Boucle activée (clique pour la couper : la piste s’arrêtera à la fin)' : 'Boucle coupée (clique pour la réactiver)';
-  L.el.fade.classList.toggle('on', L.fading);
-  L.el.fade.querySelector('span').textContent = L.fading ? 'Annuler' : 'Fade out';
-  L.el.fade.title = L.fading ? 'Annuler le fondu et continuer' : 'Baisse le son de cette piste sur ' + FADE_S + ' s puis la met en pause';
-  L.el.fade.disabled = !L.fading && !playing;
-}
-function updateLayerTime(L){
-  if (L.el) L.el.time.textContent = fmt(L.audio.currentTime) + ' / ' + fmt(L.audio.duration);
-}
-function drawLayerWave(L){
-  if (!L.el || !L.el.cv.isConnected) return;
-  const peaks = waveCache.has(L.key) ? waveCache.get(L.key) : null;
-  drawPeaks(L.el.cv, peaks, L.audio.duration ? L.audio.currentTime / L.audio.duration : 0, 2);
-}
-
-/* ---------- Commandes du lecteur, touches média, clavier ---------- */
-$('#playBtn').onclick = togglePlay;
-/* Stop : arrête et revient au début du morceau (lecture le relance depuis le début) */
-function stopMain(){
-  if (!Q || !audio.src) return;
-  cancelFade(false);
-  audio.pause();
-  try { audio.currentTime = 0; } catch(e){}
-  $('#tCur').textContent = '0:00'; $('#seek').value = '0';
-  drawWave();
-}
-$('#stopBtn').onclick = stopMain;
-$('#fadeBtn').onclick = fadeOut;
-$('#nextBtn').onclick = () => next(false);
-$('#prevBtn').onclick = prev;
-$('#shuffleBtn').onclick = () => {
-  S.shuffle = !S.shuffle; save();
-  if (Q && !Q.lib && !Q.ended){
-    const pl = plById(Q.plId);
-    if (pl){
-      if (S.shuffle){ Q.order = [Q.itemId, ...shuffleArr(treeItems(pl).map(i => i.id).filter(x => x !== Q.itemId))]; Q.pos = 0; }
-      else { Q.order = treeItems(pl).map(i => i.id); Q.pos = Math.max(0, Q.order.indexOf(Q.itemId)); }
-    }
-  }
-  updateModes();
-};
-$('#repeatBtn').onclick = () => { S.repeat = { off:'all', all:'one', one:'off' }[S.repeat]; save(); updateModes(); };
-$('#master').oninput = () => { S.master = $('#master').value / 100; applyGain(); layers.forEach(l => applyLayerGain(l)); save(); };
-
+/* ---------- Commandes générales, touches média, clavier ---------- */
+$('#pauseAllBtn').onclick = togglePauseAll;
+$('#fadeAllBtn').onclick = fadeAll;
+$('#stopAllBtn').onclick = stopAll;
+$('#master').oninput = () => { S.master = $('#master').value / 100; applyMaster(); save(); };
 if ('mediaSession' in navigator){
   const ms = navigator.mediaSession;
   try {
-    ms.setActionHandler('play', () => togglePlay());
-    ms.setActionHandler('pause', () => togglePlay());
-    ms.setActionHandler('stop', () => stopMain());
-    ms.setActionHandler('nexttrack', () => next(false));
-    ms.setActionHandler('previoustrack', () => prev());
+    ms.setActionHandler('play', () => togglePauseAll());
+    ms.setActionHandler('pause', () => togglePauseAll());
+    ms.setActionHandler('stop', () => stopAll());
+    ms.setActionHandler('nexttrack', () => { const P = lastListPlayer(); if (P) playerNext(P, false); });
+    ms.setActionHandler('previoustrack', () => { const P = lastListPlayer(); if (P) playerPrev(P); });
   } catch(e){}
 }
 document.addEventListener('keydown', e => {
@@ -1857,13 +1891,12 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space'){
     e.preventDefault();
     if (tag === 'BUTTON') act.blur();     // sinon le bouton qui a le focus serait aussi « cliqué » : double action
-    togglePlay();
+    togglePauseAll();
   }
-  else if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey){ fadeOut(); }
-  else if (e.key === 'ArrowRight' && e.metaKey){ next(false); }
-  else if (e.key === 'ArrowLeft' && e.metaKey){ prev(); }
+  else if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey && !e.altKey){ fadeAll(); }
+  else if (e.key === 'ArrowRight' && e.metaKey){ const P = lastListPlayer(); if (P) playerNext(P, false); }
+  else if (e.key === 'ArrowLeft' && e.metaKey){ const P = lastListPlayer(); if (P) playerPrev(P); }
 });
-
 
 /* ---------- Mise en page : panneau bibliothèque, séparateurs de colonnes ---------- */
 function setLibOpen(v){
@@ -1913,19 +1946,18 @@ makeSplitter($('#splitSide'), 'sideW', DEF_SIDE, 1);
 makeSplitter($('#splitLib'), 'libW', DEF_LIB, -1);
 
 /* ---------- Thèmes (+ favicon de la même couleur) ---------- */
-const FAV_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="COLOR"/><ellipse cx="25" cy="46" rx="10" ry="7.5" transform="rotate(-22 25 46)" fill="#fff"/><rect x="30.5" y="12" width="5" height="34" rx="1.5" fill="#fff"/><path d="M33 12c4 5 15 7 14 21-2-6-7-9-14-9z" fill="#fff"/></svg>';
+const FAV_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="COLOR"/><ellipse cx="19" cy="46" rx="8" ry="6" transform="rotate(-22 19 46)" fill="#fff"/><ellipse cx="44" cy="41" rx="8" ry="6" transform="rotate(-22 44 41)" fill="#fff"/><rect x="23.5" y="15" width="4.5" height="31" rx="1.2" fill="#fff"/><rect x="48.5" y="10" width="4.5" height="31" rx="1.2" fill="#fff"/><path d="M23.5 15 53 10v8l-29.5 5z" fill="#fff"/><circle cx="51" cy="51" r="12" fill="#fff" stroke="COLOR" stroke-width="3"/><path d="M47 48.5a4 4 0 1 1 7 2.6L47 57.5h8.5" fill="none" stroke="COLOR" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const FAV_COLORS = { nb:'#111111', vert:'#3a9a60', orange:'#d9692b', rouge:'#cc3338', bleu:'#3b76db' };
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
-  $('#favicon').href = 'data:image/svg+xml,' + encodeURIComponent(FAV_SVG.replace('COLOR', FAV_COLORS[t] || FAV_COLORS.vert));
+  $('#favicon').href = 'data:image/svg+xml,' + encodeURIComponent(FAV_SVG.replaceAll('COLOR', FAV_COLORS[t] || FAV_COLORS.vert));
   document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   redrawAllWaves();
 }
 document.querySelectorAll('.sw').forEach(b => b.onclick = () => { S.theme = b.dataset.t; save(); applyTheme(S.theme); });
 
 /* ---------- Démarrage ---------- */
-$('#prevBtn').innerHTML = IC.prev; $('#nextBtn').innerHTML = IC.next; $('#stopBtn').innerHTML = IC.stop;
-$('#shuffleBtn').innerHTML = IC.shuffle; $('#volIcon').innerHTML = IC.vol;
+$('#volIcon').innerHTML = IC.vol;
 $('#pickBtn').title = HOSTED ? 'Ouvrir ton dossier de musique (celui où sont rangées les sauvegardes)'
   : 'Ouvrir le dossier qui contient ' + HTML_NAME + ' (ta musique et les sauvegardes)';
 $('#libEmpty').firstChild.textContent = HOSTED
@@ -1933,9 +1965,9 @@ $('#libEmpty').firstChild.textContent = HOSTED
   : 'Clique sur « Ouvrir un dossier » (en haut à droite) et choisis le dossier qui contient ' + HTML_NAME + '. Ta musique et les sauvegardes y sont ; il sera ensuite rouvert automatiquement.';
 // Depuis le site : la page reste disponible sans internet
 if (HOSTED && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
-$('#fadeBtn').style.setProperty('--fade-d', FADE_S + 's');
 $('#master').value = String(Math.round(S.master * 100));
 sanitizeTree();
+if (!curGroup()) groupId = null;
 if (S.current && !curPl()) S.current = null;
 if (!S.current && childrenOf(null)[0]) S.current = childrenOf(null)[0].id;
 applyTheme(S.theme || 'vert');
@@ -1943,7 +1975,7 @@ applyWidths();
 setLibOpen(!!S.libOpen);
 setCompact(!!S.compact);
 setSaveState('pending');
-updatePlayBtn(); updateModes(); renderLib(); renderAll();
+renderLib(); renderAll(); renderPlayers();
 
 // Dossier mémorisé : rouvert tout seul si Chrome a gardé l'autorisation, sinon au premier clic
 (async () => {

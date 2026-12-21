@@ -1,8 +1,8 @@
 {
-  "id": "/lalala/",
-  "name": "Lalala",
-  "short_name": "Lalala",
-  "description": "Musique d’ambiance pour les parties de JdR : listes, boucles, fondus",
+  "id": "/lalali2/",
+  "name": "Lalali2",
+  "short_name": "Lalali2",
+  "description": "Musique d’ambiance pour les parties de JdR : plusieurs sons en parallèle",
   "lang": "fr",
   "start_url": "./",
   "scope": "./",
