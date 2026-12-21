@@ -416,6 +416,17 @@ const uid = () => Math.random().toString(36).slice(2, 10);
 const pad2 = n => String(n).padStart(2, '0');
 function shuffleArr(a){ a = a.slice(); for (let i = a.length-1; i > 0; i--){ const j = Math.floor(Math.random()*(i+1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+/* Valider un nom en cliquant ailleurs : redessiner tout de suite remplacerait l'élément sous la souris
+   et le clic serait perdu. On attend donc la fin du clic. */
+let pointerIsDown = false;
+window.addEventListener('pointerdown', () => { pointerIsDown = true; }, true);
+for (const t of ['pointerup', 'pointercancel']) window.addEventListener(t, () => { pointerIsDown = false; }, true);
+function afterClick(fn){
+  if (!pointerIsDown) return fn();
+  const done = () => { window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done); setTimeout(fn); };
+  window.addEventListener('pointerup', done); window.addEventListener('pointercancel', done);
+}
+
 /* ---------- État persistant ---------- */
 function defaults(){ return { playlists:[], names:{}, shuffle:false, repeat:'off', master:0.8, current:null }; }
 function load(){
@@ -447,7 +458,8 @@ const curPl = () => S.playlists.find(p => p.id === S.current);
 const plById = id => S.playlists.find(p => p.id === id);
 /* Arborescence : une liste peut contenir des sous-listes (parentId) */
 // Toujours affichées par ordre alphabétique (sans tenir compte des majuscules ; « 2 » avant « 10 »)
-const byName = (a, b) => a.name.localeCompare(b.name, 'fr', { numeric:true, sensitivity:'base' });
+const collator = new Intl.Collator('fr', { numeric:true, sensitivity:'base' });      // créé une fois : bien plus rapide
+const byName = (a, b) => collator.compare(a.name, b.name);
 const childrenOf = id => S.playlists.filter(p => (p.parentId || null) === (id || null)).sort(byName);
 function descendants(pl){ const out = []; (function rec(p){ for (const c of childrenOf(p.id)){ out.push(c); rec(c); } })(pl); return out; }
 const treeLists = pl => [pl, ...descendants(pl)];
@@ -557,6 +569,7 @@ async function idbSet(k, v){ const d = await idb(); return new Promise((res, rej
 const SAVE_FILE = 'lalala-listes.json', HIST_DIR = 'lalala-historique', HIST_KEEP = 30;
 let saveDir = null, fileSaveT = null, saveState = '', lastSaveTime = null, errToasted = false, histPurged = false;
 function dayStamp(){ const d = new Date(); return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function hourStamp(){ const d = new Date(); return pad2(d.getHours()) + 'h' + pad2(d.getMinutes()); }
 function cleanPlaylists(arr){
   return arr.map(p => ({ id: p.id || uid(), name: String(p.name || 'Sans titre'), parentId: p.parentId ? String(p.parentId) : null, collapsed: !!p.collapsed,
     items: (p.items || []).map(i => ({ id: i.id || uid(), path: String(i.path), vol: isFinite(i.vol) ? Math.max(0, Math.min(2, +i.vol)) : 1 })),
@@ -588,6 +601,15 @@ async function writeSnapshot(text, suffix = ''){
 }
 let lastFileText = null;   // contenu du fichier de sauvegarde tel qu'on le connaît (lu ou écrit)
 const listCount = text => { try { return JSON.parse(text).playlists.length; } catch(e){ return 0; } };
+async function keepOther(text){
+  try {
+    const j = JSON.parse(text);
+    // seenAt : version déjà reprise d'une autre fenêtre de ce navigateur, rien à garder
+    if (Array.isArray(j.playlists) && j.savedAt !== seenAt && normData(j.playlists, j.names) !== normData(S.playlists, S.names))
+      await writeSnapshot(text, '-' + hourStamp() + '-autre-version');
+  } catch(e){}
+}
+let seenAt = 0;
 async function writeSaveFile(){
   if (!saveDir) return;
   clearTimeout(fileSaveT); fileSaveT = null;
@@ -596,9 +618,12 @@ async function writeSaveFile(){
   try {
     // Des listes vont disparaître du fichier : on garde d'abord l'ancienne version dans l'historique
     if (lastFileText && listCount(lastFileText) > S.playlists.length){
-      const d = new Date();
-      await writeSnapshot(lastFileText, '-' + pad2(d.getHours()) + 'h' + pad2(d.getMinutes()) + '-avant-suppression');
+      await writeSnapshot(lastFileText, '-' + hourStamp() + '-avant-suppression');
     }
+    // Un autre ordinateur a écrit le fichier sans qu'on l'ait lu : on garde sa version avant de la remplacer
+    let disk = null;
+    try { disk = await (await (await saveDir.getFileHandle(SAVE_FILE)).getFile()).text(); } catch(e){}
+    if (disk && disk !== lastFileText) await keepOther(disk);
     await writeFile(saveDir, SAVE_FILE, text);
     lastFileText = text;
     await writeSnapshot(text);
@@ -619,7 +644,10 @@ async function syncGroups(h){
   if (!h || grpSaveT) return;                       // une écriture est en attente : elle a priorité
   let j = null;
   try { j = JSON.parse(await (await (await h.getFileHandle(GRP_FILE)).getFile()).text()); grpUnreadable = false; }
-  catch(e){ if (e.name !== 'NotFoundError'){ grpUnreadable = true; return; } grpUnreadable = false; }   // illisible : ne pas l'écraser
+  catch(e){ if (e.name !== 'NotFoundError'){
+    if (!grpUnreadable) toast('Sauvegarde des groupes illisible (' + GRP_FILE + ') : elle n’est pas modifiée. Tes groupes restent dans ce navigateur.');
+    grpUnreadable = true; return;
+  } grpUnreadable = false; }   // illisible : ne pas l'écraser
   const at = +(j && j.savedAt) || 0;
   if (at > G.savedAt) adoptGroups(j);
   else if (G.savedAt > at) await writeGroupFile();
@@ -644,7 +672,7 @@ async function syncWithFile(h, canWrite){
     adoptFile(file);
   }
   if (!canWrite) return setSaveState('ro');
-  if (!valid || (S.savedAt || 0) > (file.savedAt || 0)) await writeSaveFile();
+  if (!valid || (S.savedAt || 0) > (file.savedAt || 0)){ if (valid) await keepOther(lastFileText); await writeSaveFile(); }
   else setSaveState('ok');
 }
 function adoptFile(file){
@@ -704,7 +732,7 @@ window.addEventListener('storage', e => {
   if (!j || !Array.isArray(j.playlists) || (j.savedAt || 0) <= (S.savedAt || 0)) return;
   S.playlists = cleanPlaylists(j.playlists);
   S.names = j.names && typeof j.names === 'object' ? j.names : {};
-  S.savedAt = j.savedAt;
+  S.savedAt = seenAt = j.savedAt;
   sanitizeTree();
   if (!curPl()) S.current = childrenOf(null)[0] ? childrenOf(null)[0].id : null;
   lastListData = listData();
@@ -745,7 +773,7 @@ function resolvePath(p){
 }
 const libEntry = p => { const r = resolvePath(p); return r ? lib.get(r) : null; };
 
-async function scanHandle(dir, prefix, into = lib){
+async function scanHandle(dir, prefix, into){
   for await (const [name, h] of dir.entries()){
     if (name.startsWith('.')) continue;
     if (h.kind === 'directory') await scanHandle(h, prefix + name + '/', into);
@@ -756,7 +784,7 @@ async function scanHandle(dir, prefix, into = lib){
    quiet = relecture automatique, sans message si tout va bien. */
 let lastScan = 0, rescanning = false;
 async function rescanLib(quiet = true){
-  if (!savedDir || !lib.size || rescanning) return false;
+  if (!savedDir || libLoading || rescanning || (quiet && !lib.size)) return false;
   rescanning = true;
   $('#rescanBtn').classList.add('spin');
   try {
@@ -766,7 +794,11 @@ async function rescanLib(quiet = true){
     const same = tmp.size === lib.size && [...tmp.keys()].every(k => lib.has(k));
     lib.clear(); for (const [k, v] of tmp) lib.set(k, v);
     lastScan = Date.now();
-    if (!same) afterScan();                                 // sinon, rien à redessiner
+    if (!quiet){                                            // relecture demandée : on retente aussi ce qui avait échoué
+      durFails.clear(); waveFails.clear();
+      for (const [k, v] of waveCache) if (!v) waveCache.delete(k);
+    }
+    if (!same || !quiet) afterScan();                                 // sinon, rien à redessiner
     if (!quiet){
       const d = lib.size - before;
       toast('Bibliothèque à jour : ' + lib.size + ' morceaux' + (d > 0 ? ' (' + d + ' nouveau' + (d > 1 ? 'x' : '') + ')' : ''));
@@ -815,7 +847,13 @@ async function isHtmlFolder(h){
 function refuseFolder(h){
   toast('« ' + h.name + ' » ne contient pas ' + HTML_NAME + '. Choisis le dossier où se trouve ' + HTML_NAME + (HTML_DIR ? ' (« ' + HTML_DIR + ' »)' : '') + ' : c’est là que Lalali range ses sauvegardes.');
 }
-async function loadFromHandle(h, canWrite = false){
+/* Un seul chargement à la fois : une lecture demandée pendant l'analyse attend sa fin (ensureLib) */
+let libLoading = null, loadN = 0;
+function loadFromHandle(h, canWrite = false){
+  const p = openFolder(h, canWrite, ++loadN).finally(() => { if (libLoading === p) libLoading = null; });
+  return libLoading = p;
+}
+async function openFolder(h, canWrite, n){
   if (!HOSTED && !(await isHtmlFolder(h))){
     // ancien dossier mémorisé qui n'est pas le bon (ex. un sous-dossier ouvert par erreur)
     refuseFolder(h);
@@ -828,13 +866,16 @@ async function loadFromHandle(h, canWrite = false){
   }
   lib.clear(); libName = h.name;
   $('#libInfo').textContent = 'Analyse de « ' + h.name + ' »…';
-  try { await scanHandle(h, ''); }
+  const found = new Map();
+  try { await scanHandle(h, '', found); }
   catch(e){
-    lib.clear();
+    if (n !== loadN) return false;
     $('#libInfo').textContent = 'Dossier « ' + h.name + ' » inaccessible';
     toast('Impossible de lire « ' + h.name + ' » — Google Drive est-il bien démarré ? Sinon rouvre le dossier.');
     return false;
   }
+  if (n !== loadN) return false;                            // un autre dossier a été ouvert entre-temps
+  for (const [k, v] of found) lib.set(k, v);
   lastScan = Date.now();
   afterScan();
   await syncWithFile(h, canWrite);
@@ -843,7 +884,6 @@ async function loadFromHandle(h, canWrite = false){
 }
 /* Rend la bibliothèque disponible : redemande l'accès au dossier mémorisé si Chrome l'a oublié.
    À appeler depuis un clic (Chrome n'affiche sa demande d'autorisation qu'après une action). */
-let libLoading = null;
 async function ensureLib(){
   if (lib.size) return true;
   if (!savedDir){ toast('Ouvre d’abord ton dossier de musique'); return false; }
@@ -866,7 +906,7 @@ async function ensureLib(){
 }
 function afterScan(){
   baseIdx = null;
-  libSorted = [...lib.keys()].sort((a, b) => a.localeCompare(b, 'fr', { numeric:true }));
+  libSorted = [...lib.keys()].sort(new Intl.Collator('fr', { numeric:true }).compare);
   $('#reconnectBtn').hidden = true;
   $('#libInfo').textContent = '« ' + libName + ' » · ' + lib.size + ' morceau' + (lib.size > 1 ? 'x' : '');
   renderLib(); renderAll();
@@ -1196,8 +1236,8 @@ function renderLib(){
   const ul = $('#lib'); ul.querySelectorAll('.dur').forEach(x => durObs.unobserve(x)); ul.innerHTML = '';
   $('#libEmpty').hidden = lib.size > 0;
   if (!lib.size){ $('#libCount').textContent = ''; libFiltered = []; return; }
-  const q = $('#search').value.trim().toLowerCase();
-  libFiltered = q ? libSorted.filter(p => p.toLowerCase().includes(q) || displayName(p).toLowerCase().includes(q)) : libSorted;
+  const q = fold($('#search').value.trim());                // sans accents ni majuscules, comme la recherche dans les listes
+  libFiltered = q ? libSorted.filter(p => fold(p).includes(q) || (S.names[p] && fold(S.names[p]).includes(q))) : libSorted;
   $('#libCount').textContent = libFiltered.length + ' résultat' + (libFiltered.length > 1 ? 's' : '') +
     (libFiltered.length > LIB_LIMIT ? ' · ' + LIB_LIMIT + ' affichés, affine la recherche' : '');
   const frag = document.createDocumentFragment();
@@ -1246,22 +1286,23 @@ function addToPl(pl, paths){
 function rename(path, v){
   v = (v || '').trim();
   if (!v || v === baseName(path)) delete S.names[path]; else S.names[path] = v;
-  save(); renderPlaylist(); renderLib(); refreshPlayers();
+  save(); afterClick(() => { renderPlaylist(); renderLib(); refreshPlayers(); });
 }
 function newPlaylist(parentId = null){
+  if (plQuery){ $('#plSearch').value = ''; plQuery = ''; }          // sinon la nouvelle liste serait cachée par la recherche
   const pl = { id: uid(), name: parentId ? 'Nouvelle sous-liste' : 'Nouvelle liste', items: [], parentId };
   const par = plById(parentId); if (par) par.collapsed = false;
   S.playlists.push(pl); S.current = pl.id;
   // visible dans le groupe affiché (et dans « Tout »), masquée dans les autres
   const others = G.groups.filter(g => g.id !== groupId);
-  if (others.length){ others.forEach(g => g.hidden.push(pl.id)); saveGroups(); }
+  if (others.length){ others.forEach(g => { if (!isHidden(pl, g)) g.hidden.push(pl.id); }); saveGroups(); }
   save(); renderAll();
   const t = $('#plTitle'); t.focus(); t.select();
 }
 $('#newPl').onclick = () => newPlaylist(null);
 $('#plSub').onclick = () => { const pl = curPl(); if (pl) newPlaylist(pl.id); };
 $('#newPl2').onclick = e => { e.preventDefault(); newPlaylist(); };
-$('#plTitle').onchange = () => { const pl = curPl(); if (!pl) return; pl.name = $('#plTitle').value.trim() || 'Sans titre'; $('#plTitle').value = pl.name; save(); renderPlaylists(); refreshPlayers(); };
+$('#plTitle').onchange = () => { const pl = curPl(); if (!pl) return; pl.name = $('#plTitle').value.trim() || 'Sans titre'; $('#plTitle').value = pl.name; save(); afterClick(() => { renderAll(); }); };
 $('#plTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#plSearch').oninput = () => { plQuery = fold($('#plSearch').value.trim()); renderPlaylists(); markHits(); };
 $('#plSearch').onkeydown = e => {
@@ -1285,7 +1326,7 @@ $('#plPlay').onclick = () => { const pl = curPl(); if (pl) playList(pl.id, 'norm
 $('#plDelete').onclick = () => {
   const pl = curPl(); if (!pl) return;
   const ds = descendants(pl), masked = ds.filter(d => isHidden(d)).length;
-  if (!confirm('Supprimer la liste « ' + pl.name + ' »' + (ds.length ? ' et ses ' + ds.length + ' sous-liste' + (ds.length > 1 ? 's' : '') + (masked ? ' (dont ' + masked + ' masquée' + (masked > 1 ? 's' : '') + ' dans ce groupe)' : '') : '') + ' ? Les fichiers ne sont pas touchés.')) return;
+  if (!confirm('Supprimer la liste « ' + pl.name + ' »' + (ds.length ? ' et ses ' + ds.length + ' sous-liste' + (ds.length > 1 ? 's' : '') + (masked ? ' (dont ' + masked + ' masquée' + (masked > 1 ? 's' : '') + ' dans ce groupe)' : '') : '') + ' ? Les fichiers ne sont pas touchés.' + (curGroup() ? '\n\nElle disparaîtra de « Tout » et de tous les groupes. Pour seulement la cacher ici, utilise « Modifier ce groupe ».' : ''))) return;
   const del = new Set([pl.id, ...ds.map(d => d.id)]);
   players.filter(P => P.kind === 'list' && del.has(P.plId)).forEach(removePlayer);
   S.playlists = S.playlists.filter(p => !del.has(p.id));
@@ -1335,9 +1376,10 @@ $('#grpBtn').onclick = () => $('#grpMenu').hidden ? openGroupMenu() : closeGroup
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.grp')) closeGroupMenu(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeGroupMenu(); });
 $('#grpTitle').oninput = () => { const g = curGroup(); if (!g) return; g.name = $('#grpTitle').value.trim() || 'Sans nom'; saveGroups(); renderGroups(); };
+$('#grpTitle').onblur = () => { const g = curGroup(); if (g) $('#grpTitle').value = g.name; };
 $('#grpTitle').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
 $('#grpAll').onclick = () => { const g = curGroup(); if (g){ g.hidden = []; saveGroups(); renderPlaylists(); } };
-$('#grpNone').onclick = () => { const g = curGroup(); if (g){ g.hidden = S.playlists.map(p => p.id); saveGroups(); renderPlaylists(); } };
+$('#grpNone').onclick = () => { const g = curGroup(); if (g){ g.hidden = childrenOf(null).map(p => p.id); saveGroups(); renderPlaylists(); } };
 $('#grpDone').onclick = () => { grpEditing = false; renderAll(); };
 $('#grpEdit2').onclick = e => { e.preventDefault(); editGroup(); };
 
@@ -1355,8 +1397,9 @@ $('#importInput').onchange = async e => {
   try {
     const j = JSON.parse(await f.text());
     if (!Array.isArray(j.playlists)) throw new Error('Fichier non reconnu');
-    if (!confirm('Remplacer les ' + S.playlists.length + ' liste(s) actuelle(s) par les ' + j.playlists.length + ' du fichier ?')) return;
+    if (!confirm('Remplacer les ' + S.playlists.length + ' liste(s) actuelle(s) par les ' + j.playlists.length + ' du fichier' + (Array.isArray(j.groups) ? ', et les groupes par les siens' : '') + ' ?')) return;
     stopAll();
+    if (saveDir && S.playlists.length) await writeSnapshot(payload(), '-' + hourStamp() + '-avant-import');
     S.playlists = cleanPlaylists(j.playlists);
     sanitizeTree();
     S.names = j.names && typeof j.names === 'object' ? j.names : {};
@@ -1420,7 +1463,7 @@ function newPlayer(kind, opts){
     P.pendingSeek = null; updatePlayerTime(P); drawPlayerWave(P);
     if (P.key) setDur(P.key, a.duration);
   };
-  a.onplaying = () => { P.errCount = 0; };
+  a.onplaying = () => { P.errCount = 0; P.started = true; };
   a.onended = () => playerNext(P, true);
   a.onerror = () => { if (!a.getAttribute('src')) return; P.pendingSeek = null; toast('Format non lu par le navigateur : ' + playerTitle(P)); playerTrackError(P); };
   players.push(P);
@@ -1483,13 +1526,14 @@ async function loadInto(P, key){
   applyGain(P, 0.001);
   updatePlayerRow(P); updatePlayerTime(P); playersChanged();
   peaksFor(key, true).then(() => { drawPlayerWave(P); document.querySelectorAll('#items canvas.mini').forEach(cv => { if (cv.dataset.key === key) drawMini(cv); }); });
-  try { await P.audio.play(); } catch(e){ if (e.name !== 'AbortError') toast('Lecture impossible : ' + e.message); }
+  try { await P.audio.play(); } catch(e){ if (e.name !== 'AbortError' && e.name !== 'NotSupportedError') toast('Lecture impossible : ' + e.message); }
 }
 function playerTrackError(P){
   if (P.kind === 'track' || ++P.errCount > P.order.length) return removePlayer(P);
   playerNext(P, true);
 }
 function playerNext(P, auto = false){
+  if (auto && P.fading) return removePlayer(P);                    // morceau fini pendant le fondu : on n'enchaîne pas
   if (P.kind === 'track'){ if (auto) removePlayer(P); return; }   // morceau terminé (sans boucle) : le lecteur disparaît
   const pl = plById(P.plId); if (!pl) return removePlayer(P);
   if (P.stopAfter && auto) return removePlayer(P);                // « jouer seul » demandé en cours de route
@@ -1500,11 +1544,15 @@ function playerNext(P, auto = false){
     if (P.shuffle && o.length > 1 && o[0] === last) [o[0], o[1]] = [o[1], o[0]];
     P.order = o; P.pos = 0; return startCurrent(P);
   }
+  if (!P.started) toast('Aucun morceau lisible dans « ' + pl.name + ' »');
   removePlayer(P);                                                 // fin de liste
 }
 function playerPrev(P){
   if (P.kind === 'track' || P.audio.currentTime > 3 || P.pos <= 0){ P.audio.currentTime = 0; if (P.audio.paused) togglePlayer(P); return; }
-  P.pos--; startCurrent(P);
+  const ok = id => { const it = findItem(P.plId, id); return it && resolvePath(it.path); };
+  let k = P.pos - 1; while (k >= 0 && !ok(P.order[k])) k--;          // saute les morceaux introuvables
+  if (k < 0){ P.audio.currentTime = 0; return; }
+  P.pos = k; startCurrent(P);
 }
 function togglePlayer(P){
   ensureCtx();
@@ -1522,6 +1570,7 @@ function removePlayer(P){
   a.pause(); a.removeAttribute('src'); a.load();
   try { if (P.src) P.src.disconnect(); if (P.gain) P.gain.disconnect(); } catch(e){}
   if (P.url) URL.revokeObjectURL(P.url);
+  if (P.el){ P.el.row.remove(); P.el = null; }
   renderPlayers(); playersChanged();
 }
 
@@ -1596,8 +1645,10 @@ function playerSub(P){
   return owner ? pathName(owner) : 'Bibliothèque';
 }
 function renderPlayers(){
-  const box = $('#players'); box.innerHTML = '';
+  // Les lignes existantes ne sont pas refaites : on peut régler un volume pendant qu'un autre son démarre ou finit
+  const box = $('#players');
   for (const P of players){
+    if (P.el) continue;
     const btn = (cls, title, icon, fn) => { const b = el('button', { class:'lbtn ' + cls, title }); b.innerHTML = icon; b.onclick = fn; return b; };
     const ctl = el('div', { class:'pctl' });
     const pp = btn('pp', 'Lecture / pause', IC.play, () => togglePlayer(P));
@@ -1611,7 +1662,7 @@ function renderPlayers(){
         else { P.order = ids; P.pos = Math.max(0, ids.indexOf(P.itemId)); }
         updatePlayerRow(P);
       });
-      rep = btn('', '', IC.repeat, () => { P.repeat = { off:'all', all:'one', one:'off' }[P.repeat]; P.audio.loop = P.repeat === 'one'; updatePlayerRow(P); playersChanged(); });
+      rep = btn('', '', IC.repeat, () => { P.repeat = { off:'all', all:'one', one:'off' }[P.repeat]; P.stopAfter = false; P.audio.loop = P.repeat === 'one'; updatePlayerRow(P); playersChanged(); });
       ctl.append(btn('', 'Précédent', IC.prev, () => playerPrev(P)), pp, stop, btn('', 'Suivant', IC.next, () => playerNext(P, false)), shuf, rep);
     } else {
       rep = btn('', '', IC.repeat, () => { P.repeat = P.repeat === 'one' ? 'off' : 'one'; P.audio.loop = P.repeat === 'one'; updatePlayerRow(P); playersChanged(); });
@@ -1876,8 +1927,8 @@ $('#master').oninput = () => { S.master = $('#master').value / 100; applyMaster(
 if ('mediaSession' in navigator){
   const ms = navigator.mediaSession;
   try {
-    ms.setActionHandler('play', () => togglePauseAll());
-    ms.setActionHandler('pause', () => togglePauseAll());
+    ms.setActionHandler('play', () => { if (!anyPlaying()) togglePauseAll(); });
+    ms.setActionHandler('pause', () => { if (anyPlaying()) togglePauseAll(); });
     ms.setActionHandler('stop', () => stopAll());
     ms.setActionHandler('nexttrack', () => { const P = lastListPlayer(); if (P) playerNext(P, false); });
     ms.setActionHandler('previoustrack', () => { const P = lastListPlayer(); if (P) playerPrev(P); });
@@ -1887,7 +1938,8 @@ document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && !e.altKey && e.code === 'KeyF'){ e.preventDefault(); $('#plSearch').focus(); $('#plSearch').select(); return; }
   const act = document.activeElement, tag = (act && act.tagName) || '';
   if (tag === 'INPUT' && act.type !== 'range') return;      // on tape du texte
-  if ((e.code === 'Space' || e.code === 'KeyF') && e.repeat) return;
+  if ((e.code === 'Space' || e.code === 'KeyF') && e.repeat) return e.preventDefault();
+  if (e.code === 'Space' && act.closest && act.closest('#grpMenu')) return;      // Espace choisit dans le menu des groupes
   if (e.code === 'Space'){
     e.preventDefault();
     if (tag === 'BUTTON') act.blur();     // sinon le bouton qui a le focus serait aussi « cliqué » : double action
