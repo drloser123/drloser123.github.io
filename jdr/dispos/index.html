@@ -66,8 +66,9 @@ td button{width:100%;height:48px;padding:0;font-size:22px;font-weight:800;border
 td.t{background:none;font-size:16px;white-space:nowrap}
 tr.top td.t{background:var(--coral);color:#2a0d05}
 .oui{background:var(--oui)!important;color:#fff!important}
+.pe{background:var(--pe)!important;color:#fff!important}
 .non{background:var(--non)!important;color:#fff!important}
-td button.oui{border-color:var(--oui)}td button.non{border-color:var(--non)}
+td button.oui{border-color:var(--oui)}td button.pe{border-color:var(--pe)}td button.non{border-color:var(--non)}
 @media(max-width:480px){header svg{width:112px}header .w{min-height:120px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -146,7 +147,7 @@ const alea=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghijk
 const empreinte=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of s){a=Math.imul(a^c.charCodeAt(0),2654435761);b=Math.imul(b^c.charCodeAt(0),1597334677)}return (a>>>0).toString(36)+(b>>>0).toString(36)};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const jourDe=k=>{const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)};
-const CR={am:'Après-midi',soir:'Soir'}, REP={oui:'dispo',non:'pas dispo'};
+const CR={am:'Après-midi',soir:'Soir'}, REP={oui:'dispo',pe:'peut-être',non:'pas dispo'}, SIGNE={oui:'✓',pe:'?',non:'✕'}, SUITE={oui:'pe',pe:'non',non:'oui'};
 let id='', cle='', role='', P=null, moi='', flux=null, reprise=0, aConfirmer='';
 let mois=new Date();mois.setDate(1);
 
@@ -242,7 +243,7 @@ function rendre(){
   }
   $('htab').textContent=mj?'Réponses':'Tes dispos';
   $('aide').textContent=!ds.length?(mj?'Choisis des jours dans le calendrier : ils apparaîtront ici.':'Aucune date proposée pour l’instant. Reviens un peu plus tard.')
-    :mj?'Pour indiquer tes propres dispos, ajoute-toi aux joueurs puis clique sur « Changer ».':'Clique dans ta colonne : une fois pour dispo, encore une fois pour pas dispo.';
+    :mj?'Pour indiquer tes propres dispos, ajoute-toi aux joueurs puis clique sur « Changer ».':'Clique dans ta colonne pour changer ta réponse : ✓ dispo, ? peut-être, ✕ pas dispo.';
   tableau(ds,D,S,mj?js:[js.find(j=>j.k===moi),...js.filter(j=>j.k!==moi)],mj);
   if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
 }
@@ -256,7 +257,7 @@ function tableau(ds,D,S,js,mj){
   ds.map(d=>`<tr><th class="d" colspan="${js.length+2}">${esc(dateLongue(d))}</th></tr>`+['am','soir'].filter(c=>D[d][c]).map(c=>{
     const n=nb(d,c);
     return `<tr class="${n>1&&n===max?'top':''}"><th scope="row" class="c">${CR[c]}</th>`+js.map((j,i)=>{
-      const r=rep(j.k,d,c), v=REP[r]?r:'', signe=v?(v==='oui'?'✓':'✕'):'', dit=v?REP[v]:'pas encore répondu';
+      const r=rep(j.k,d,c), v=REP[r]?r:'', signe=v?SIGNE[v]:'', dit=v?REP[v]:'pas encore répondu';
       return !mj&&!i?`<td><button id="r${esc(d)}${c}" data-s="${esc(d)}_${c}" class="${v}" aria-label="${esc(dateLongue(d))}, ${CR[c].toLowerCase()} : ${dit}">${signe}</button></td>`
         :`<td class="${v}" aria-label="${dit}" title="${esc(j.nom)} : ${dit}">${signe}</td>`;
     }).join('')+`<td class="t">${n}/${js.length}</td></tr>`;
@@ -290,7 +291,7 @@ document.addEventListener('click',e=>{
     const v={...P.dates?.[t.d]};if(v[t.c])delete v[t.c];else v[t.c]=true;
     ecrire(['dates',t.d],Object.keys(v).length?v:null);
   }
-  if(t.s&&moi)ecrire(['dispos',moi,t.s],P.dispos?.[moi]?.[t.s]==='oui'?'non':'oui');
+  if(t.s&&moi)ecrire(['dispos',moi,t.s],SUITE[P.dispos?.[moi]?.[t.s]]||'oui');
 });
 const saut=n=>()=>{mois=new Date(mois.getFullYear(),mois.getMonth()+n,1);calendrier()};
 $('prec').onclick=saut(-1);$('suiv').onclick=saut(1);
