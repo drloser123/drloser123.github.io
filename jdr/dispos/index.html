@@ -57,6 +57,7 @@ td.pe,.rep .on.pe{background:var(--pe);color:var(--sur);border-color:var(--pe)}
 td.non,.rep .on.non{background:var(--non);color:var(--sur);border-color:var(--non)}
 td.moi{background:none;border:0}
 .rep{display:flex;width:132px}
+.rep.un{width:100%;min-width:44px}
 .rep button{flex:1;padding:0;font-size:20px;font-weight:600;border-width:1.5px;border-color:var(--ink)}
 .rep button+button{border-left-width:0}
 .rep .oui{color:var(--oui)}.rep .pe{color:var(--pe)}.rep .non{color:var(--non)}
@@ -140,6 +141,7 @@ const tri=o=>Object.entries(o||{}).sort(([a],[b])=>a<b?-1:1);
 let T=null;                      // toutes les tables, tenues à jour en direct
 let vue='',tid='',pid='';        // écran, table et joueur courants (tirés de l'adresse)
 let mois=new Date();mois.setDate(1);
+let ouvert='';                   // créneau dont le joueur est en train de changer la réponse
 let sur='',surT;                 // suppression en attente d'un second clic
 
 /* ---------- Base : lecture en direct + écriture ---------- */
@@ -180,7 +182,7 @@ const aller=h=>{location.hash=h};
 function route(){
   const[v,t,p]=location.hash.slice(1).split('-');
   vue=v==='mj'||v==='joueur'?v:'';tid=vue&&t||'';pid=vue==='joueur'&&p||'';
-  sur='';mois=new Date();mois.setDate(1);scrollTo(0,0);rendre();
+  sur='';ouvert='';mois=new Date();mois.setDate(1);scrollTo(0,0);rendre();
 }
 function montrer(x){for(const i of['attente','accueil','mj','nom','table'])$(i).hidden=i!==x;$('haut').hidden=x==='attente'||x==='accueil'}
 function rendre(){
@@ -211,7 +213,7 @@ function rendre(){
   $('qui').textContent=mj?'Écran du MJ':'Tu es '+js.find(j=>j.k===pid).nom;
   $('gestion').hidden=!mj;$('leg').hidden=!ds.length||!js.length;
   $('aide').textContent=!ds.length?(mj?'Aucune date proposée pour l’instant.':'Le MJ n’a pas encore proposé de date.')
-    :!js.length?'Ajoute des joueurs pour voir leurs réponses ici.':mj?'':'Réponds pour chaque créneau. Tu peux changer d’avis quand tu veux.';
+    :!js.length?'Ajoute des joueurs pour voir leurs réponses ici.':mj?'':'Réponds pour chaque créneau. Pour changer d’avis, clique sur ta réponse.';
   $('aide').hidden=!$('aide').textContent;
   const foc=document.activeElement?.id;
   tableau(t,ds,mj?js:[js.find(j=>j.k===pid),...js.filter(j=>j.k!==pid)],mj);
@@ -230,8 +232,8 @@ function tableau(t,ds,js,mj){
     const s=d+'_'+c, n=nb(s,'oui');
     return `<tr class="${n&&n===max?'top':''}"><th scope="row" class="c">${CR[c]}</th>`+js.map((j,i)=>{
       const r=rep(j.k,s);
-      if(!mj&&!i)return `<td class="moi"><div class="rep" role="group" aria-label="${esc(long(d))}, ${CR[c].toLowerCase()}">`+
-        ['oui','pe','non'].map(v=>`<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}" title="${DIT[v]}">${SIGNE[v]}</button>`).join('')+'</div></td>';
+      if(!mj&&!i)return `<td class="moi"><div class="rep${r&&ouvert!==s?' un':''}" role="group" aria-label="${esc(long(d))}, ${CR[c].toLowerCase()}">`+
+        (r&&ouvert!==s?[r]:['oui','pe','non']).map(v=>`<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}${r&&ouvert!==s?', changer':''}" title="${r&&ouvert!==s?'Changer ma réponse':DIT[v]}">${SIGNE[v]}</button>`).join('')+'</div></td>';
       const dit=esc(j.nom)+' : '+(DIT[r]||'pas encore répondu');
       return `<td class="${r}" title="${dit}" aria-label="${dit}">${SIGNE[r]||''}</td>`;
     }).join('')+`<td class="t">${n}/${js.length}</td></tr>`;
@@ -271,7 +273,10 @@ function confirmer(k){
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const o=b.dataset;
   if(o.go)return aller(o.go);
-  if(o.v){const deja=T[tid].dispos?.[pid]?.[o.s]===o.v;return ecrire(tid,{['dispos/'+pid+'/'+o.s]:deja?null:o.v})}
+  // Réponse déjà donnée : le premier clic rouvre les trois choix, le suivant choisit.
+  if(o.v){const r=T[tid].dispos?.[pid]?.[o.s];
+    if(r&&ouvert!==o.s){ouvert=o.s;return rendre()}
+    ouvert='';return r===o.v?rendre():ecrire(tid,{['dispos/'+pid+'/'+o.s]:o.v})}
   // Retirer une date garde les réponses : elles reviennent si on la repropose.
   if(o.k)return ecrire(tid,{['dates/'+o.k]:T[tid].dates?.[o.k]?null:{am:true}});
   if(o.x&&confirmer(o.x))return ecrire(tid,{['joueurs/'+o.x]:null,['dispos/'+o.x]:null});
