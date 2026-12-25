@@ -63,8 +63,6 @@ form.row{flex-wrap:nowrap;max-width:460px}form.row button{flex:none}
 .rep button{flex:1;padding:0;min-height:38px;font-size:18px;font-weight:600;border-width:1.5px;border-color:var(--ink)}
 .rep button+button{border-left-width:0}
 .rep .oui{color:var(--oui)}.rep .pe{color:var(--pe)}.rep .non{color:var(--non)}
-.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0}
-.leg b{display:inline-block;width:24px;text-align:center;margin-right:5px;color:var(--sur)}
 /* MJ */
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
 #cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
@@ -88,7 +86,6 @@ body{font-size:17px}main{padding-top:max(14px,env(safe-area-inset-top))}
 .gens{grid-row:2;grid-column:1/-1;gap:3px}.gens li{height:25px;font-size:15px;padding:0 5px 0 2px;gap:2px}.gens b{width:13px;font-size:13px}
 .quand{white-space:normal;line-height:1.15}.quand b{white-space:nowrap}
 .rep{width:108px}.rep button{font-size:17px}
-.leg{gap:2px 10px;font-size:15px}.leg b{width:20px;margin-right:4px}
 #cal button{min-height:38px}#cal span{font-size:14px}.mois button{min-height:38px}
 .jour{gap:8px;font-size:16px}.jour .cs{gap:8px}.jour .x{width:36px}.jour label{gap:4px}input[type=checkbox]{width:20px;height:20px}
 #pjs{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;margin-bottom:6px}.pj{margin:0;gap:0}.pj .x{width:36px;flex:none}.pj input:not([type=checkbox]){min-height:40px;padding:4px 8px}.pj button:not(.x){padding:0 6px;font-size:15px}
@@ -121,7 +118,6 @@ body{font-size:17px}main{padding-top:max(14px,env(safe-area-inset-top))}
 <section id="table" hidden>
  <p id="aide" class="mut"></p>
  <div id="tab"></div>
- <div id="leg" class="leg"><span><b style="background:var(--oui)">✓</b>dispo</span><span><b style="background:var(--pe)">?</b>peut-être</span><span><b style="background:var(--non)">✕</b>pas dispo</span><span class="mut">· sans réponse</span></div>
  <div id="gestion">
   <h2>Dates proposées</h2>
   <div class="duo">
@@ -225,7 +221,7 @@ function rendre(){
   const js=tri(t.joueurs).map(([k,j])=>({k,nom:j.nom}));
   const ds=Object.keys(t.dates||{}).filter(d=>d>=auj).sort();
   $('qui').textContent=mj?'Écran du MJ':'Tu es '+js.find(j=>j.k===pid).nom;
-  $('gestion').hidden=!mj;$('leg').hidden=!ds.length||!js.length;
+  $('gestion').hidden=!mj;
   $('aide').textContent=!ds.length?(mj?'Aucune date proposée pour l’instant.':'Le MJ n’a pas encore proposé de date.')
     :!js.length?'Ajoute des joueurs pour voir leurs réponses ici.':mj?'':'Pour changer d’avis, clique sur ta réponse.';
   $('aide').hidden=!$('aide').textContent;
@@ -234,22 +230,30 @@ function rendre(){
   if(mj)gestion(t,ds,js,auj);
   if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
 }
+// « Pierre » → « Pie. » ; on ajoute des lettres si deux joueurs commencent pareil. Nom entier au survol.
+function abreger(noms){
+  const deb=(x,n)=>[...x].slice(0,n).join('').toLowerCase();
+  return noms.map((x,i)=>{const l=[...x].length;let n=3;
+    while(n<l&&noms.some((y,k)=>k!==i&&deb(y,n)===deb(x,n)))n++;
+    return n>=l?x:[...x].slice(0,n).join('')+'.'});
+}
 function tableau(t,ds,js,mj){
   $('tab').className=mj?'mj':'';
   if(!ds.length||!js.length){$('tab').innerHTML='';return}
   const rep=(j,s)=>{const r=t.dispos?.[j]?.[s];return Object.hasOwn(SIGNE,r)?r:''};
+  const ab=abreger(js.map(j=>j.nom));js=js.map((j,i)=>({...j,ab:ab[i]}));
   const nb=s=>js.filter(j=>rep(j.k,s)==='oui').length;
   const crs=d=>['am','soir'].filter(c=>t.dates[d][c]);
   const max=Math.max(...ds.flatMap(d=>crs(d).map(c=>nb(d+'_'+c))));
   const mien=(s,nom)=>{                       // mes trois choix, ou seulement ma réponse
     const r=rep(pid,s), un=r&&ouvert!==s;
     return `<div class="rep" role="group" aria-label="${nom}">`+(un?[r]:['oui','pe','non']).map(v=>
-      `<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}${un?', changer':''}" title="${un?'Changer ma réponse':DIT[v]}">${SIGNE[v]}${un?' '+DIT[v]:''}</button>`).join('')+'</div>'};
+      `<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}${un?', changer':''}" title="${un?'Changer ma réponse':DIT[v]}">${SIGNE[v]}</button>`).join('')+'</div>'};
   $('tab').innerHTML=ds.map(d=>crs(d).map((c,i)=>{
     const s=d+'_'+c, n=nb(s);
     return `<div class="slot${n&&n===max?' top':''}${i?' suite':''}"><span class="quand" title="${esc(long(d))}"><b>${esc(court(d))}</b> ${CR[c].toLowerCase()}</span>${mj?'':mien(s,esc(long(d))+', '+CR[c].toLowerCase())}<ul class="gens">`+
       js.filter(j=>mj||j.k!==pid).map(j=>{const r=rep(j.k,s), dit=esc(j.nom)+' : '+(DIT[r]||'pas encore répondu');
-        return `<li class="${r}" title="${dit}" aria-label="${dit}"><b>${SIGNE[r]||'·'}</b><span>${esc(j.nom)}</span></li>`}).join('')+
+        return `<li class="${r}" title="${dit}" aria-label="${dit}"><b>${SIGNE[r]||'·'}</b><span>${esc(j.ab)}</span></li>`}).join('')+
       `</ul><span class="nb" title="${n} dispo${n>1?'s':''} sur ${js.length}">${n}/${js.length}</span></div>`;
   }).join('')).join('');
 }
