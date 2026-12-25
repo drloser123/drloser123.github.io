@@ -58,8 +58,9 @@ form.row{flex-wrap:nowrap;max-width:460px}form.row button{flex:none}
 .gens .pe,.rep .on.pe{background:var(--pe);color:var(--surpe);border:1px solid var(--pe)}
 .gens .non,.rep .on.non{background:var(--non);color:var(--sur);border:1px solid var(--non)}
 .nb{text-align:center;white-space:nowrap;padding:1px 4px}
-.nb.pe{background:var(--pe);color:var(--surpe)}
-.top .nb{font-weight:600;outline:2px solid var(--hl);outline-offset:-1px}.top .nb:not(.pe){color:var(--hl)}
+.nb.pe{background:var(--pe);color:var(--surpe);font-weight:600}
+.nb.oui{background:var(--oui);color:var(--sur);font-weight:600}
+.top .nb{font-weight:600;color:var(--hl);outline:2px solid var(--hl);outline-offset:-1px}
 .rep{display:flex;width:156px;border:1.5px solid var(--ink)}
 .moi{flex:none;width:42px;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:16px;font-weight:600}
 .rep button.un{display:flex;align-items:stretch}.rep button.un>b{flex:1;display:grid;place-items:center}
@@ -255,11 +256,12 @@ function tableau(t,ds,js,mj){
     return `<div class="rep${un?' ferme':''}" role="group" aria-label="Ma réponse, ${nom}">`+(un?'':'<span class="moi">Moi</span>')+(un?[r]:['oui','pe','non']).map(v=>
       `<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}${un?' un':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}${un?', changer':''}" title="${un?'Changer ma réponse':DIT[v]}">${un?'<span class="moi">Moi</span><b>'+SIGNE[v]+'</b>':SIGNE[v]}</button>`).join('')+'</div>'};
   $('tab').innerHTML=ds.map(d=>crs(d).map((c,i)=>{
-    const s=d+'_'+c, pe=nb(s,'pe'), n=nb(s,'oui')+pe;
-    return `<div class="slot${n&&note(s)===max?' top':''}${i?' suite':''}"><span class="quand" title="${esc(long(d))}"><b>${esc(court(d))}</b> ${CR[c].toLowerCase()}</span>${mj?'':mien(s,esc(long(d))+', '+CR[c].toLowerCase())}<ul class="gens">`+
+    const s=d+'_'+c, pe=nb(s,'pe'), n=nb(s,'oui')+pe, plein=n===js.length;   // tout le monde : vert, ou jaune s'il y a des ?
+   
+    return `<div class="slot${n&&!plein&&note(s)===max?' top':''}${i?' suite':''}"><span class="quand" title="${esc(long(d))}"><b>${esc(court(d))}</b> ${CR[c].toLowerCase()}</span>${mj?'':mien(s,esc(long(d))+', '+CR[c].toLowerCase())}<ul class="gens">`+
       js.filter(j=>mj||j.k!==pid).map(j=>{const r=rep(j.k,s), dit=esc(j.nom)+' : '+(DIT[r]||'pas encore répondu');
         return `<li class="${r}" title="${dit}" aria-label="${dit}"><b>${SIGNE[r]||'·'}</b><span>${esc(j.ab)}</span></li>`}).join('')+
-      `</ul><span class="nb${pe?' pe':''}" title="${n} sur ${js.length}${pe?', dont '+pe+' peut-être':''}">${n}/${js.length}</span></div>`;
+      `</ul><span class="nb${plein?(pe?' pe':' oui'):''}" title="${n} sur ${js.length}${pe?', dont '+pe+' peut-être':''}">${n}/${js.length}</span></div>`;
   }).join('')).join('');
 }
 let pjVu='';
