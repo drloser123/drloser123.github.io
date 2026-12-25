@@ -45,24 +45,25 @@ form.row{flex-wrap:nowrap;max-width:460px}form.row button{flex:none}
 .choix button{font-size:21px;padding:8px 20px;min-height:50px}
 #haut{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;align-items:center;margin-bottom:6px}
 #err{position:sticky;top:8px;z-index:5;background:var(--non);color:var(--sur);padding:10px 14px;margin-bottom:12px}
-/* tableau */
-.tab{overflow-x:auto}
-table{border-collapse:separate;border-spacing:3px;margin:0 -3px}
-thead th{font-weight:600;font-size:16px;line-height:1.1;vertical-align:bottom;padding:4px 2px;min-width:44px;max-width:90px;overflow-wrap:break-word}
-th.d{text-align:left;font:400 21px/1.2 "IM Fell English SC",serif;padding:14px 0 2px}
-th.c{text-align:left;font-weight:400;position:sticky;left:0;z-index:1;background:var(--paper);width:86px;min-width:86px;white-space:nowrap}
-td{height:44px;min-width:44px;padding:0;text-align:center;background:var(--card);border:1px solid var(--line);font-size:20px;font-weight:600}
-td.oui,.rep .on.oui{background:var(--oui);color:var(--sur);border-color:var(--oui)}
-td.pe,.rep .on.pe{background:var(--pe);color:var(--sur);border-color:var(--pe)}
-td.non,.rep .on.non{background:var(--non);color:var(--sur);border-color:var(--non)}
-td.moi{background:none;border:0}
+/* dates et réponses : le nom est dans chaque case */
+.date{border-top:1px solid var(--line);padding:10px 0 12px}
+.date h3{font:400 22px/1.2 "IM Fell English SC",serif;margin:0 0 4px}
+.date h3::first-letter{text-transform:uppercase}
+.slot{display:grid;grid-template-columns:86px 132px minmax(0,1fr) 88px;gap:8px 10px;align-items:center;padding:5px 0}
+.mj .slot{grid-template-columns:86px minmax(0,1fr) 88px}
+.gens{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:5px}
+.gens li{height:36px;padding:0 8px;display:flex;align-items:center;gap:6px;border:1px dashed var(--mut);color:var(--mut);font-size:17px}
+.gens b{flex:none;width:14px;text-align:center}
+.gens span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gens .oui,.rep .on.oui{background:var(--oui);color:var(--sur);border:1px solid var(--oui)}
+.gens .pe,.rep .on.pe{background:var(--pe);color:var(--sur);border:1px solid var(--pe)}
+.gens .non,.rep .on.non{background:var(--non);color:var(--sur);border:1px solid var(--non)}
+.nb{text-align:right;white-space:nowrap;padding:3px 6px}
+.top .nb{font-weight:600;color:var(--hl);outline:1.5px solid var(--hl);outline-offset:-1px;text-align:center}
 .rep{display:flex;width:132px}
-.rep.un{width:100%;min-width:44px}
 .rep button{flex:1;padding:0;font-size:20px;font-weight:600;border-width:1.5px;border-color:var(--ink)}
 .rep button+button{border-left-width:0}
 .rep .oui{color:var(--oui)}.rep .pe{color:var(--pe)}.rep .non{color:var(--non)}
-td.t{background:none;border:0;white-space:nowrap;font-weight:400;font-size:18px;padding:0 6px}
-tr.top td.t{font-weight:600;color:var(--hl);outline:1.5px solid var(--hl);outline-offset:-2px}
 .leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0}
 .leg b{display:inline-block;width:24px;text-align:center;margin-right:5px;color:var(--sur)}
 /* MJ */
@@ -74,12 +75,13 @@ tr.top td.t{font-weight:600;color:var(--hl);outline:1.5px solid var(--hl);outlin
 #cal button.on{background:var(--hl);border-color:var(--hl);color:var(--paper);font-weight:600}
 .mois{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font:400 21px/1 "IM Fell English SC",serif}
 .jour{border-top:1px solid var(--line);padding:4px 0;display:grid;grid-template-columns:1fr 44px;align-items:center}
-.jour b{font-weight:600}.jour b::first-letter,th.d::first-letter,.mois span::first-letter{text-transform:uppercase}
+.jour b{font-weight:600}.jour b::first-letter,.mois span::first-letter{text-transform:uppercase}
 .jour .cs{grid-row:2;display:flex;gap:18px}.jour .x{grid-row:1/3;grid-column:2}
 label{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
 .pj{display:flex;gap:4px;margin-bottom:6px;max-width:460px}.pj input{flex:1}
 #theme{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;font-size:19px;line-height:1;display:grid;place-items:center;padding:0}
-@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}thead th{font-size:15px}td{min-width:36px}thead th{min-width:36px;max-width:64px}}
+@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}
+.slot{grid-template-columns:86px minmax(0,1fr) auto}.mj .slot{grid-template-columns:minmax(0,1fr) auto}.gens{grid-row:2;grid-column:1/-1}.slot+.slot{margin-top:6px}}
 </style>
 </head>
 <body>
@@ -107,8 +109,8 @@ label{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:poin
 
 <section id="table" hidden>
  <p id="aide" class="mut"></p>
- <div id="tab" class="tab"></div>
- <div id="leg" class="leg"><span><b style="background:var(--oui)">✓</b>dispo</span><span><b style="background:var(--pe)">?</b>peut-être</span><span><b style="background:var(--non)">✕</b>pas dispo</span></div>
+ <div id="tab"></div>
+ <div id="leg" class="leg"><span><b style="background:var(--oui)">✓</b>dispo</span><span><b style="background:var(--pe)">?</b>peut-être</span><span><b style="background:var(--non)">✕</b>pas dispo</span><span class="mut">· pas encore répondu</span></div>
  <div id="gestion">
   <h2>Dates proposées</h2>
   <div class="duo">
@@ -216,29 +218,28 @@ function rendre(){
     :!js.length?'Ajoute des joueurs pour voir leurs réponses ici.':mj?'':'Réponds pour chaque créneau. Pour changer d’avis, clique sur ta réponse.';
   $('aide').hidden=!$('aide').textContent;
   const foc=document.activeElement?.id;
-  tableau(t,ds,mj?js:[js.find(j=>j.k===pid),...js.filter(j=>j.k!==pid)],mj);
+  tableau(t,ds,js,mj);
   if(mj)gestion(t,ds,js,auj);
   if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
 }
 function tableau(t,ds,js,mj){
-  const x=$('tab').scrollLeft;
+  $('tab').className=mj?'mj':'';
   if(!ds.length||!js.length){$('tab').innerHTML='';return}
   const rep=(j,s)=>{const r=t.dispos?.[j]?.[s];return Object.hasOwn(SIGNE,r)?r:''};
-  const nb=(s,v)=>js.filter(j=>rep(j.k,s)===v).length;
-  const slots=ds.flatMap(d=>['am','soir'].filter(c=>t.dates[d][c]).map(c=>d+'_'+c));
-  const max=Math.max(...slots.map(s=>nb(s,'oui')));
-  $('tab').innerHTML=`<table><thead><tr><th class="c"></th>${js.map((j,i)=>`<th scope="col">${esc(!mj&&!i?'Moi':j.nom)}</th>`).join('')}<th scope="col">Dispos</th></tr></thead><tbody>`+
-  ds.map(d=>`<tr><th class="d" colspan="${js.length+2}">${esc(long(d))}</th></tr>`+['am','soir'].filter(c=>t.dates[d][c]).map(c=>{
-    const s=d+'_'+c, n=nb(s,'oui');
-    return `<tr class="${n&&n===max?'top':''}"><th scope="row" class="c">${CR[c]}</th>`+js.map((j,i)=>{
-      const r=rep(j.k,s);
-      if(!mj&&!i)return `<td class="moi"><div class="rep${r&&ouvert!==s?' un':''}" role="group" aria-label="${esc(long(d))}, ${CR[c].toLowerCase()}">`+
-        (r&&ouvert!==s?[r]:['oui','pe','non']).map(v=>`<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}${r&&ouvert!==s?', changer':''}" title="${r&&ouvert!==s?'Changer ma réponse':DIT[v]}">${SIGNE[v]}</button>`).join('')+'</div></td>';
-      const dit=esc(j.nom)+' : '+(DIT[r]||'pas encore répondu');
-      return `<td class="${r}" title="${dit}" aria-label="${dit}">${SIGNE[r]||''}</td>`;
-    }).join('')+`<td class="t">${n}/${js.length}</td></tr>`;
-  }).join('')).join('')+'</tbody></table>';
-  $('tab').scrollLeft=x;
+  const nb=s=>js.filter(j=>rep(j.k,s)==='oui').length;
+  const crs=d=>['am','soir'].filter(c=>t.dates[d][c]);
+  const max=Math.max(...ds.flatMap(d=>crs(d).map(c=>nb(d+'_'+c))));
+  const mien=(s,nom)=>{                       // mes trois choix, ou seulement ma réponse
+    const r=rep(pid,s), un=r&&ouvert!==s;
+    return `<div class="rep" role="group" aria-label="${nom}">`+(un?[r]:['oui','pe','non']).map(v=>
+      `<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}${un?', changer':''}" title="${un?'Changer ma réponse':DIT[v]}">${SIGNE[v]}${un?' '+DIT[v]:''}</button>`).join('')+'</div>'};
+  $('tab').innerHTML=ds.map(d=>`<div class="date"><h3>${esc(long(d))}</h3>`+crs(d).map(c=>{
+    const s=d+'_'+c, n=nb(s);
+    return `<div class="slot${n&&n===max?' top':''}"><span>${CR[c]}</span>${mj?'':mien(s,esc(long(d))+', '+CR[c].toLowerCase())}<ul class="gens">`+
+      js.filter(j=>mj||j.k!==pid).map(j=>{const r=rep(j.k,s), dit=esc(j.nom)+' : '+(DIT[r]||'pas encore répondu');
+        return `<li class="${r}" title="${dit}" aria-label="${dit}"><b>${SIGNE[r]||'·'}</b><span>${esc(j.nom)}</span></li>`}).join('')+
+      `</ul><span class="nb">${n}/${js.length} dispo${n>1?'s':''}</span></div>`;
+  }).join('')+'</div>').join('');
 }
 let pjVu='';
 function gestion(t,ds,js,auj){
