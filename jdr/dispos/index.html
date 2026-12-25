@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Dispos JdR</title>
+<script>
+(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}
+if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";
+document.documentElement.dataset.theme=t})();
+</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;1,400&family=IM+Fell+English+SC&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f3ecdc;--card:#faf6ec;--ink:#2b241c;--mut:#6b5f4f;--line:#d9ccb0;--hl:#8a3b1e;--hov:#f1e7d0;--oui:#4d7033;--pe:#a86a00;--non:#a03a2c;--sur:#fff;color-scheme:light}
+:root[data-theme="dark"]{--paper:#1a1612;--card:#231e18;--ink:#e6dac2;--mut:#a3967f;--line:#3a3128;--hl:#e3925f;--hov:#2e271f;--oui:#8fb56c;--pe:#e0ab4a;--non:#dc7a68;--sur:#1a1612;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.4 "EB Garamond",Garamond,Georgia,serif}
+main{max-width:860px;margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 12px max(48px,env(safe-area-inset-bottom))}
+h1{font:400 40px/1.05 "IM Fell English SC",serif;text-align:center;margin:0;padding:0 48px;overflow-wrap:anywhere}
+.orn{display:flex;align-items:center;justify-content:center;gap:12px;margin:12px 0 22px;font-size:20px}
+.orn::before,.orn::after{content:"";width:60px;height:1.5px;background:var(--ink)}
+h2{font:400 24px/1.15 "IM Fell English SC",serif;margin:30px 0 10px}
+p{margin:0 0 12px}.mut{color:var(--mut)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;padding:6px 16px;background:var(--card);border:1.5px solid var(--ink);border-radius:0;touch-action:manipulation}
+button:hover{background:var(--hov)}
+button.go{background:var(--ink);color:var(--paper)}button.go:hover{background:var(--hl);border-color:var(--hl)}
+button.lien{background:none;border:0;padding:6px 4px;color:var(--hl);text-decoration:underline;text-underline-offset:3px}
+button.x{border:0;background:none;width:44px;padding:0;font-size:24px;color:var(--mut)}button.x:hover{color:var(--non)}
+:focus-visible{outline:2px solid var(--hl);outline-offset:2px}
+input:not([type=checkbox]){width:100%;min-height:44px;padding:6px 12px;background:var(--card);border:1.5px solid var(--mut);border-radius:0}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--hl)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+form.row{flex-wrap:nowrap;max-width:460px}form.row button{flex:none}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:560px;margin:0 auto}
+.roles button{min-height:140px;border-width:1.5px;outline:1px solid var(--ink);outline-offset:3px;font:400 32px/1.1 "IM Fell English SC",serif}
+.roles button:hover{color:var(--hl)}.roles button:focus-visible{outline:2px solid var(--hl)}
+.roles small{display:block;font:italic 17px/1.25 "EB Garamond",serif;color:var(--mut);margin-top:6px}
+.etroit{max-width:560px;margin:0 auto}
+.choix button{font-size:21px;padding:8px 20px;min-height:50px}
+#haut{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 12px;align-items:center;margin-bottom:6px}
+#err{position:sticky;top:8px;z-index:5;background:var(--non);color:var(--sur);padding:10px 14px;margin-bottom:12px}
+/* tableau */
+.tab{overflow-x:auto}
+table{border-collapse:separate;border-spacing:3px;margin:0 -3px}
+thead th{font-weight:600;font-size:16px;line-height:1.1;vertical-align:bottom;padding:4px 2px;min-width:44px;max-width:90px;overflow-wrap:break-word}
+th.d{text-align:left;font:400 21px/1.2 "IM Fell English SC",serif;padding:14px 0 2px}
+th.c{text-align:left;font-weight:400;position:sticky;left:0;z-index:1;background:var(--paper);width:86px;min-width:86px;white-space:nowrap}
+td{height:44px;min-width:44px;padding:0;text-align:center;background:var(--card);border:1px solid var(--line);font-size:20px;font-weight:600}
+td.oui,.rep .on.oui{background:var(--oui);color:var(--sur);border-color:var(--oui)}
+td.pe,.rep .on.pe{background:var(--pe);color:var(--sur);border-color:var(--pe)}
+td.non,.rep .on.non{background:var(--non);color:var(--sur);border-color:var(--non)}
+td.moi{background:none;border:0}
+.rep{display:flex;width:132px}
+.rep button{flex:1;padding:0;font-size:20px;font-weight:600;border-width:1.5px;border-color:var(--ink)}
+.rep button+button{border-left-width:0}
+.rep .oui{color:var(--oui)}.rep .pe{color:var(--pe)}.rep .non{color:var(--non)}
+td.t{background:none;border:0;white-space:nowrap;font-weight:400;font-size:18px;padding:0 6px}
+tr.top td.t{font-weight:600;color:var(--hl);outline:1.5px solid var(--hl);outline-offset:-2px}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0}
+.leg b{display:inline-block;width:24px;text-align:center;margin-right:5px;color:var(--sur)}
+/* MJ */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+#cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+#cal span{font-size:15px;color:var(--mut)}
+#cal button{padding:0;border-color:var(--line)}
+#cal button:disabled{background:none;border-color:transparent;color:var(--mut);opacity:.55;cursor:default}
+#cal button.on{background:var(--hl);border-color:var(--hl);color:var(--paper);font-weight:600}
+.mois{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font:400 21px/1 "IM Fell English SC",serif}
+.jour{border-top:1px solid var(--line);padding:4px 0;display:grid;grid-template-columns:1fr 44px;align-items:center}
+.jour b{font-weight:600}.jour b::first-letter,th.d::first-letter,.mois span::first-letter{text-transform:uppercase}
+.jour .cs{grid-row:2;display:flex;gap:18px}.jour .x{grid-row:1/3;grid-column:2}
+label{display:inline-flex;gap:8px;align-items:center;min-height:40px;cursor:pointer}
+.pj{display:flex;gap:4px;margin-bottom:6px;max-width:460px}.pj input{flex:1}
+#theme{position:absolute;top:max(12px,env(safe-area-inset-top));right:max(12px,env(safe-area-inset-right));width:44px;height:44px;border-radius:50%;font-size:19px;line-height:1;display:grid;place-items:center;padding:0}
+@media(max-width:640px){.duo{grid-template-columns:minmax(0,1fr)}h1{font-size:34px}thead th{font-size:15px}td{min-width:36px}thead th{min-width:36px;max-width:64px}}
+</style>
+</head>
+<body>
+<button id="theme" type="button"></button>
+<main>
+<h1 id="titre">Dispos JdR</h1>
+<div class="orn">❦</div>
+<div id="err" role="alert" hidden></div>
+<div id="haut" hidden><button id="retour" class="lien">‹ Retour</button><span id="qui"></span></div>
+
+<p id="attente" class="mut" style="text-align:center">Chargement…</p>
+
+<section id="accueil" hidden><div class="roles">
+ <button data-go="joueur">Joueur<small>Je donne mes dispos</small></button>
+ <button data-go="mj">MJ<small>Je gère mes tables</small></button>
+</div></section>
+
+<section id="mj" class="etroit" hidden>
+ <div id="existe"><h2>Choisir une table</h2><div id="tables" class="row choix"></div></div>
+ <h2>Créer une nouvelle table</h2>
+ <form id="fnew" class="row"><input id="inew" maxlength="60" required autocomplete="off" placeholder="Nom de la table" aria-label="Nom de la nouvelle table"><button class="go">Créer</button></form>
+</section>
+
+<section id="nom" class="etroit" hidden><h2>Qui es-tu ?</h2><div id="noms"></div></section>
+
+<section id="table" hidden>
+ <p id="aide" class="mut"></p>
+ <div id="tab" class="tab"></div>
+ <div id="leg" class="leg"><span><b style="background:var(--oui)">✓</b>dispo</span><span><b style="background:var(--pe)">?</b>peut-être</span><span><b style="background:var(--non)">✕</b>pas dispo</span></div>
+ <div id="gestion">
+  <h2>Dates proposées</h2>
+  <div class="duo">
+   <div><p class="mut">Clique sur un jour pour le proposer, ou pour le retirer.</p>
+    <div class="mois"><button id="prec" class="x" aria-label="Mois précédent">‹</button><span id="mois" aria-live="polite"></span><button id="suiv" class="x" aria-label="Mois suivant">›</button></div>
+    <div id="cal"></div></div>
+   <div id="jours"></div>
+  </div>
+  <h2>Joueurs</h2>
+  <div id="pjs"></div>
+  <form id="fj" class="row"><input id="ij" maxlength="30" required autocomplete="off" placeholder="Nouveau joueur" aria-label="Nom du nouveau joueur"><button>Ajouter</button></form>
+  <h2>La table</h2>
+  <form id="ft" class="row"><input id="it" maxlength="60" required autocomplete="off" aria-label="Nom de la table"><button>Renommer</button></form>
+  <div class="row" style="margin-top:10px"><button id="copier" class="go">Copier le lien pour les joueurs</button><button id="suppr" class="lien">Supprimer la table</button></div>
+ </div>
+</section>
+</main>
+<script>
+/* Adresse de la base Firebase (Realtime Database), sans / final. */
+const BASE = "https://dispos-jdr-nico-default-rtdb.europe-west1.firebasedatabase.app";
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const CR={am:'Après-midi',soir:'Soirée'}, SIGNE={oui:'✓',pe:'?',non:'✕'}, DIT={oui:'dispo',pe:'peut-être',non:'pas dispo'};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const long=d=>{const[a,m,j]=d.split('-');return new Date(a,m-1,j).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',...(+a!==new Date().getFullYear()&&{year:'numeric'})})};
+const cle=p=>p+Date.now().toString(36)+Array.from(crypto.getRandomValues(new Uint8Array(4)),x=>(x%36).toString(36)).join('');
+const tri=o=>Object.entries(o||{}).sort(([a],[b])=>a<b?-1:1);
+
+let T=null;                      // toutes les tables, tenues à jour en direct
+let vue='',tid='',pid='';        // écran, table et joueur courants (tirés de l'adresse)
+let mois=new Date();mois.setDate(1);
+let sur='',surT;                 // suppression en attente d'un second clic
+
+/* ---------- Base : lecture en direct + écriture ---------- */
+let flux,reprise;
+function poser(chemin,v){
+  const k=chemin.split('/').filter(Boolean);
+  if(!k.length){T=v||{};return}
+  let o=T;const der=k.pop();
+  for(const x of k){if(!Object.hasOwn(o,x)||typeof o[x]!=='object'){if(v===null)return;o[x]={}}o=o[x]}
+  if(v===null)delete o[der];else o[der]=v;
+}
+function ecouter(){
+  clearTimeout(reprise);flux?.close();
+  flux=new EventSource(BASE+'/tables.json');
+  const recu=(e,maj)=>{const m=JSON.parse(e.data);if(!m)return;
+    if(!T)T={};
+    if(maj)for(const k in m.data)poser(m.path+'/'+k,m.data[k]);else poser(m.path,m.data);
+    erreur('');rendre()};
+  flux.addEventListener('put',e=>recu(e,false));
+  flux.addEventListener('patch',e=>recu(e,true));
+  const coupe=()=>{erreur('Connexion perdue. Nouvel essai en cours…');
+    if(flux.readyState===2){clearTimeout(reprise);reprise=setTimeout(ecouter,4000)}};
+  flux.onerror=coupe;
+  flux.addEventListener('cancel',()=>{flux.close();coupe()});
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&flux?.readyState===2)ecouter()});
+// Écrit plusieurs champs d'une table d'un coup ; null efface. L'écran change tout de suite.
+async function ecrire(t,champs){
+  for(const k in champs)poser(t+'/'+k,champs[k]);
+  rendre();
+  try{const r=await fetch(BASE+'/tables/'+t+'.json',{method:'PATCH',body:JSON.stringify(champs)});if(!r.ok)throw 0;return true}
+  catch{ecouter();setTimeout(()=>erreur("Ça n'a pas été enregistré. Vérifie ta connexion et réessaie."),900);return false}
+}
+function erreur(t){$('err').textContent=t;$('err').hidden=!t}
+
+/* ---------- Écrans ---------- */
+const aller=h=>{location.hash=h};
+function route(){
+  const[v,t,p]=location.hash.slice(1).split('-');
+  vue=v==='mj'||v==='joueur'?v:'';tid=vue&&t||'';pid=vue==='joueur'&&p||'';
+  sur='';mois=new Date();mois.setDate(1);scrollTo(0,0);rendre();
+}
+function montrer(x){for(const i of['attente','accueil','mj','nom','table'])$(i).hidden=i!==x;$('haut').hidden=x==='attente'||x==='accueil'}
+function rendre(){
+  if(!T)return montrer('attente');
+  const t=Object.hasOwn(T,tid)?T[tid]:null;
+  $('qui').textContent='';
+  const nomme=n=>{$('titre').textContent=n;document.title=n==='Dispos JdR'?n:n+' · Dispos JdR'};
+  if(!vue){nomme('Dispos JdR');return montrer('accueil')}
+  if(vue==='mj'&&!t){
+    nomme('Dispos JdR');const l=tri(T);
+    $('existe').hidden=!l.length;
+    $('tables').innerHTML=l.map(([k,x])=>`<button data-go="mj-${esc(k)}">${esc(x.nom)}</button>`).join('');
+    return montrer('mj');
+  }
+  if(vue==='joueur'&&!(t&&Object.hasOwn(t.joueurs||{},pid))){
+    // Avec le lien d'une table, seuls ses joueurs ; sinon tous, rangés par table.
+    nomme(t?t.nom:'Dispos JdR');
+    const l=(t?[[tid,t]]:tri(T)).filter(([,x])=>x.joueurs);
+    $('noms').innerHTML=l.map(([k,x])=>(t?'':`<h2 style="font-size:20px;margin-top:20px">${esc(x.nom)}</h2>`)+
+      `<div class="row choix">${tri(x.joueurs).map(([p,j])=>`<button data-go="joueur-${esc(k)}-${esc(p)}">${esc(j.nom)}</button>`).join('')}</div>`).join('')
+      ||'<p class="mut">Le MJ n’a pas encore ajouté de joueurs.</p>';
+    return montrer('nom');
+  }
+  nomme(t.nom);montrer('table');
+  const mj=vue==='mj', auj=iso(new Date());
+  const js=tri(t.joueurs).map(([k,j])=>({k,nom:j.nom}));
+  const ds=Object.keys(t.dates||{}).filter(d=>d>=auj).sort();
+  $('qui').textContent=mj?'Écran du MJ':'Tu es '+js.find(j=>j.k===pid).nom;
+  $('gestion').hidden=!mj;$('leg').hidden=!ds.length||!js.length;
+  $('aide').textContent=!ds.length?(mj?'Aucune date proposée pour l’instant.':'Le MJ n’a pas encore proposé de date.')
+    :!js.length?'Ajoute des joueurs pour voir leurs réponses ici.':mj?'':'Réponds pour chaque créneau. Tu peux changer d’avis quand tu veux.';
+  $('aide').hidden=!$('aide').textContent;
+  const foc=document.activeElement?.id;
+  tableau(t,ds,mj?js:[js.find(j=>j.k===pid),...js.filter(j=>j.k!==pid)],mj);
+  if(mj)gestion(t,ds,js,auj);
+  if(foc&&document.activeElement?.id!==foc)$(foc)?.focus({preventScroll:true});
+}
+function tableau(t,ds,js,mj){
+  const x=$('tab').scrollLeft;
+  if(!ds.length||!js.length){$('tab').innerHTML='';return}
+  const rep=(j,s)=>{const r=t.dispos?.[j]?.[s];return Object.hasOwn(SIGNE,r)?r:''};
+  const nb=(s,v)=>js.filter(j=>rep(j.k,s)===v).length;
+  const slots=ds.flatMap(d=>['am','soir'].filter(c=>t.dates[d][c]).map(c=>d+'_'+c));
+  const max=Math.max(...slots.map(s=>nb(s,'oui')));
+  $('tab').innerHTML=`<table><thead><tr><th class="c"></th>${js.map((j,i)=>`<th scope="col">${esc(!mj&&!i?'Moi':j.nom)}</th>`).join('')}<th scope="col">Dispos</th></tr></thead><tbody>`+
+  ds.map(d=>`<tr><th class="d" colspan="${js.length+2}">${esc(long(d))}</th></tr>`+['am','soir'].filter(c=>t.dates[d][c]).map(c=>{
+    const s=d+'_'+c, n=nb(s,'oui');
+    return `<tr class="${n&&n===max?'top':''}"><th scope="row" class="c">${CR[c]}</th>`+js.map((j,i)=>{
+      const r=rep(j.k,s);
+      if(!mj&&!i)return `<td class="moi"><div class="rep" role="group" aria-label="${esc(long(d))}, ${CR[c].toLowerCase()}">`+
+        ['oui','pe','non'].map(v=>`<button id="r${esc(s+v)}" data-s="${esc(s)}" data-v="${v}" class="${v}${r===v?' on':''}" aria-pressed="${r===v}" aria-label="${DIT[v]}" title="${DIT[v]}">${SIGNE[v]}</button>`).join('')+'</div></td>';
+      const dit=esc(j.nom)+' : '+(DIT[r]||'pas encore répondu');
+      return `<td class="${r}" title="${dit}" aria-label="${dit}">${SIGNE[r]||''}</td>`;
+    }).join('')+`<td class="t">${n}/${js.length}</td></tr>`;
+  }).join('')).join('')+'</tbody></table>';
+  $('tab').scrollLeft=x;
+}
+let pjVu='';
+function gestion(t,ds,js,auj){
+  const D=t.dates||{}, a=mois.getFullYear(), m=mois.getMonth();
+  $('mois').textContent=mois.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const n=new Date();$('prec').disabled=a===n.getFullYear()&&m===n.getMonth();$('prec').style.visibility=$('prec').disabled?'hidden':'';
+  let h=['L','M','M','J','V','S','D'].map(x=>`<span>${x}</span>`).join('')+'<i></i>'.repeat((mois.getDay()+6)%7);
+  for(let j=1,z=new Date(a,m+1,0).getDate();j<=z;j++){const d=iso(new Date(a,m,j));
+    h+=`<button id="k${d}" data-k="${d}" ${d<auj?'disabled':''} class="${D[d]?'on':''}" aria-pressed="${!!D[d]}" aria-label="${esc(long(d))}">${j}</button>`}
+  $('cal').innerHTML=h;
+  $('jours').innerHTML=ds.map(d=>`<div class="jour"><b>${esc(long(d))}</b><div class="cs">${['am','soir'].map(c=>
+    `<label><input type="checkbox" id="c${esc(d)}${c}" data-d="${esc(d)}" data-c="${c}" ${D[d][c]?'checked':''}>${CR[c]}</label>`).join('')}</div>
+    <button class="x" data-k="${esc(d)}" aria-label="Retirer le ${esc(long(d))}" title="Retirer cette date">×</button></div>`).join('');
+  // On ne redessine pas les noms pendant que le MJ en tape un.
+  const vu=tid+JSON.stringify(js)+sur;
+  if(vu!==pjVu&&!(document.activeElement?.dataset.p&&$('pjs').contains(document.activeElement)&&pjVu.startsWith(tid))){
+    pjVu=vu;
+    $('pjs').innerHTML=js.map(j=>`<div class="pj"><input id="n${esc(j.k)}" data-p="${esc(j.k)}" value="${esc(j.nom)}" maxlength="30" autocomplete="off" aria-label="Nom du joueur">${
+      sur===j.k?`<button data-x="${esc(j.k)}" style="color:var(--non)">Supprimer ?</button>`:`<button class="x" data-x="${esc(j.k)}" aria-label="Supprimer ${esc(j.nom)}" title="Supprimer ce joueur">×</button>`}</div>`).join('');
+  }
+  if(document.activeElement!==$('it'))$('it').value=t.nom;
+  $('suppr').textContent=sur==='table'?'Supprimer pour de bon, avec les réponses ?':'Supprimer la table';
+}
+// Premier clic : on demande ; second clic dans les 5 s : on fait.
+function confirmer(k){
+  clearTimeout(surT);
+  if(sur===k){sur='';return true}
+  sur=k;surT=setTimeout(()=>{sur='';rendre()},5000);rendre();return false;
+}
+
+/* ---------- Actions ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const o=b.dataset;
+  if(o.go)return aller(o.go);
+  if(o.v){const deja=T[tid].dispos?.[pid]?.[o.s]===o.v;return ecrire(tid,{['dispos/'+pid+'/'+o.s]:deja?null:o.v})}
+  // Retirer une date garde les réponses : elles reviennent si on la repropose.
+  if(o.k)return ecrire(tid,{['dates/'+o.k]:T[tid].dates?.[o.k]?null:{am:true}});
+  if(o.x&&confirmer(o.x))return ecrire(tid,{['joueurs/'+o.x]:null,['dispos/'+o.x]:null});
+});
+$('jours').onchange=e=>{const{d,c}=e.target.dataset, v={...T[tid].dates?.[d]};
+  if(e.target.checked)v[c]=true;else delete v[c];
+  ecrire(tid,{['dates/'+d]:Object.keys(v).length?v:null})};
+$('pjs').onchange=e=>{const p=e.target.dataset.p, n=e.target.value.trim();
+  if(!Object.hasOwn(T[tid].joueurs||{},p))return;
+  if(!n)e.target.value=T[tid].joueurs[p].nom;else ecrire(tid,{['joueurs/'+p]:{nom:n}})};
+$('pjs').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};
+$('pjs').addEventListener('focusout',()=>setTimeout(()=>{if(vue==='mj'&&tid)rendre()}));
+$('fj').onsubmit=e=>{e.preventDefault();const n=$('ij').value.trim();if(!n)return;
+  if(tri(T[tid].joueurs).some(([,j])=>j.nom.toLowerCase()===n.toLowerCase()))return erreur(n+' est déjà dans la liste.');
+  erreur('');$('ij').value='';ecrire(tid,{['joueurs/'+cle('p')]:{nom:n}})};
+$('fnew').onsubmit=async e=>{e.preventDefault();const n=$('inew').value.trim();if(!n)return;
+  const k=cle('t');if(await ecrire(k,{nom:n})){$('inew').value='';aller('mj-'+k)}};
+$('ft').onsubmit=e=>{e.preventDefault();const n=$('it').value.trim();$('it').blur();if(n)ecrire(tid,{nom:n})};
+$('suppr').onclick=async()=>{if(!confirmer('table'))return;const k=tid;
+  try{const r=await fetch(BASE+'/tables/'+k+'.json',{method:'DELETE'});if(!r.ok)throw 0;delete T[k];aller('mj')}
+  catch{erreur("La table n'a pas été supprimée. Vérifie ta connexion et réessaie.")}};
+$('copier').onclick=async()=>{const l=location.href.split('#')[0]+'#joueur-'+tid;
+  try{await navigator.clipboard.writeText(l);$('copier').textContent='Lien copié'}catch{$('copier').textContent=l}
+  setTimeout(()=>$('copier').textContent='Copier le lien pour les joueurs',3000)};
+$('prec').onclick=()=>{mois.setMonth(mois.getMonth()-1);rendre()};
+$('suiv').onclick=()=>{mois.setMonth(mois.getMonth()+1);rendre()};
+$('retour').onclick=()=>aller(vue==='joueur'&&pid?'joueur-'+tid:tid&&vue==='mj'?'mj':'');
+addEventListener('hashchange',route);
+route();
+if(BASE)ecouter();else{$('attente').textContent='La base de données n’est pas encore branchée.'}
+
+(function(){var r=document.documentElement,b=$("theme");
+function show(){var d=r.dataset.theme==="dark";b.textContent=d?"☀\uFE0E":"☾\uFE0E";
+b.setAttribute("aria-label",d?"Passer en thème clair":"Passer en thème sombre");b.title=b.getAttribute("aria-label")}
+b.onclick=function(){r.dataset.theme=r.dataset.theme==="dark"?"light":"dark";
+try{localStorage.setItem("theme",r.dataset.theme)}catch(e){}show()};show()})();
+</script>
+</body>
+</html>
